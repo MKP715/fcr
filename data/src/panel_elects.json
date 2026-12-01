@@ -1,18 +1,20 @@
 {
  "panel": 77,
- "as_of": "2026-11-24",
- "method": "Area websites, newsletters, minutes and election announcements searched 2026-10-19 and rechecked 2026-11-23 and 2026-11-24 (area sites, district and intergroup newsletters and minutes, regional sources). Names reduced to first name + last initial.",
+ "as_of": "2026-12-01",
+ "method": "Area websites, newsletters, minutes and election announcements searched 2026-10-19 and rechecked 2026-11-23, 2026-11-24 and 2026-12-01 (area sites, district and intergroup newsletters and minutes, regional sources); on 2026-12-01 also checked against the areas' e-mail announcements relayed to Conference members (user-provided). Names reduced to first name + last initial.",
  "areas": [
   {
    "area": 1,
    "area_name": "Alabama/Northwest Florida",
-   "status": "held_results_not_found",
-   "confidence": "medium",
+   "status": "elected",
+   "confidence": "high",
    "election_date": "2026-10-10",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
+   "panel77_delegate": "Leslie (Les) H.",
+   "panel77_alternate": "Michael S.",
    "source_url": "https://www.fortwaltonbeachaa.org/_files/ugd/f20fbe_40f58f9531954caf91eedace683117eb.pdf",
-   "notes": "As of Nov 24, 2026: Elections were scheduled for Sat Oct 10 at the Oct 9–11 assembly in Birmingham and almost certainly took place, but no public source names the Panel 77 delegate or alternate. The likeliest next source is the November issue of District 14's ODAAT newsletter, which reported the area election in 2022."
+   "notes": "Elected at the Oct 9–11, 2026 assembly in Birmingham (elections set for Sat Oct 10). Announced in the area's e-mail relayed to Conference members (Oct 25, 2026); provided by the user Dec 1, 2026.",
+   "source_note": "User-provided e-mail announcement, Oct 25, 2026",
+   "user_provided": true
   },
   {
    "area": 4,
@@ -23,7 +25,7 @@
    "panel77_delegate": "Jason C.",
    "panel77_alternate": "Bryan R.",
    "source_url": "http://www.arkansascentraloffice.org/documents/newsletters/Nameless%20Newsletter%20Fall%202026.pdf",
-   "notes": "Source: the Arkansas Central Office (Little Rock) 'Nameless Newsletter', Fall 2026, p. 6, whose Area Assembly recap has a box of 'Area 4 Election Results (for 2027-2028 rotation)': Delegate Jason C. (the Panel 75 alternate) and Alternate Delegate Bryan R. (the Panel 75 co-chair). The vote was in the Sunday business session of the Oct 3-4 Fall Assembly in Russellville. arkansasaa.org itself still posts no results."
+   "notes": "Source: the Arkansas Central Office (Little Rock) 'Nameless Newsletter', Fall 2026, p. 6, whose Area Assembly recap has a box of 'Area 4 Election Results (for 2027-2028 rotation)': Delegate Jason C. (the Panel 75 alternate) and Alternate Delegate Bryan R. (the Panel 75 co-chair). The vote was in the Sunday business session of the Oct 3-4 Fall Assembly in Russellville. arkansasaa.org itself still posts no results. Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Oct 12, 2026; user-provided)."
   },
   {
    "area": 5,
@@ -34,7 +36,7 @@
    "panel77_alternate": "Zoraida R.",
    "confidence": "high",
    "source_url": "https://www.district3area5.org/",
-   "notes": "Source: the home page of District 3, Area 05 (Pasadena), which lists the new Area officers 'elected at the last Area Assembly': Delegate Gola and Alternate Delegate Zoraida; the last initials come from the SCAAN Fall 2026 newsletter linked from area05aa.org. Gola R. was the Panel 75 alternate. Election assembly Oct 18, 2026."
+   "notes": "Source: the home page of District 3, Area 05 (Pasadena), which lists the new Area officers 'elected at the last Area Assembly': Delegate Gola and Alternate Delegate Zoraida; the last initials come from the SCAAN Fall 2026 newsletter linked from area05aa.org. Gola R. was the Panel 75 alternate. Election assembly Oct 18, 2026. Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Oct 25, 2026; user-provided)."
   },
   {
    "area": 6,
@@ -45,7 +47,7 @@
    "panel77_alternate": "Dan B.",
    "confidence": "high",
    "source_url": "https://mailchi.mp/cnca06/cnca-newsletter-11-2026-comments-14202226",
-   "notes": "Verified. The Chair's preview in the November 2026 CNCA Comments newsletter (CNCA 06, Area 06), written by Drew B. as CNCA Chair, reads: 'Last Saturday, we had our final Assembly of Panel 75, in where we picked our Officers for Panel 77', followed by 'Delegate: Drew B.' and 'Alternate Delegate: Dan B.' The Panel 77 Chair is Claudia N., the P75 alternate. The newsletter gives no calendar date. The Nov 14, 2026 date comes from the October 2026 newsletter's listing of the Fall Election Assembly, which fits 'last Saturday'. The P75 delegate was Chitra S., so Drew B. is a new delegate, not a holdover."
+   "notes": "Verified. The Chair's preview in the November 2026 CNCA Comments newsletter (CNCA 06, Area 06), written by Drew B. as CNCA Chair, reads: 'Last Saturday, we had our final Assembly of Panel 75, in where we picked our Officers for Panel 77', followed by 'Delegate: Drew B.' and 'Alternate Delegate: Dan B.' The Panel 77 Chair is Claudia N., the P75 alternate. The newsletter gives no calendar date. The Nov 14, 2026 date comes from the October 2026 newsletter's listing of the Fall Election Assembly, which fits 'last Saturday'. The P75 delegate was Chitra S., so Drew B. is a new delegate, not a holdover. Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Nov 29, 2026; user-provided)."
   },
   {
    "area": 10,
@@ -56,18 +58,20 @@
    "panel77_delegate": null,
    "panel77_alternate": null,
    "source_url": "https://coloradoaa.org/wp-content/uploads/2026/11/Winter-2026-Final-Agenda.pdf",
-   "notes": "As of Nov 24, 2026: Elections were on the agenda of the Sat Nov 7 Winter Assembly at the DoubleTree in Greenwood Village, but no public source yet names the Panel 77 delegate or alternate. Results may appear in the December issues of Denver's Last Drop or Boulder's The Message, or in Winter Assembly minutes on coloradoaa.org."
+   "notes": "As of Dec 1, 2026: The final agenda of the Nov 7 Winter Assembly (linked) lists the delegate and alternate elections, so the vote almost certainly took place, but no public source names the Panel 77 officers, and no Area 10 announcement is among the e-mails relayed to Conference members. Likeliest next sources: the December or January Last Drop (Denver), coloradoaa.org's delegate pages after the Jan 1, 2027 rotation, or the Winter Assembly minutes before the Mar 19–21, 2027 Spring Assembly."
   },
   {
    "area": 11,
    "area_name": "Connecticut",
-   "status": "held_results_not_found",
-   "confidence": "medium",
+   "status": "elected",
+   "confidence": "high",
    "election_date": "2026-11-07",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
+   "panel77_delegate": "Jeffrey B.",
+   "panel77_alternate": "Ryan R.",
    "source_url": "https://ct-aa.org/wp-content/uploads/2026/10/FALL-2026-VOTING-ASSEMBLY-REGISTRATION-FLYER_Clickable.pdf",
-   "notes": "As of Nov 24, 2026: Officers were to be elected at the Nov 7 Fall Voting Assembly in Wethersfield (plus Zoom); no public source yet names the Panel 77 delegate or alternate. In 2024 the November Delegate's Report named the incoming officers, so the November 2026 report on ct-aa.org, expected late Nov or early Dec, should too."
+   "notes": "Elected at the Nov 7, 2026 Fall Voting Assembly in Wethersfield (plus Zoom). Announced in the area's e-mail relayed to Conference members (Nov 10, 2026); provided by the user Dec 1, 2026.",
+   "source_note": "User-provided e-mail announcement, Nov 10, 2026",
+   "user_provided": true
   },
   {
    "area": 13,
@@ -78,7 +82,7 @@
    "panel77_alternate": "Joni D.",
    "confidence": "high",
    "source_url": "https://aa-dc.org/wp-content/uploads/2026/11/WAIA-Board-Agenda-Draft-Minutes-11_10_2026.pdf",
-   "notes": "Verified from the PDF text of the WAIA (DC intergroup) board draft minutes of 11/10/2026, section 'Washington Area General Service Assembly (WAGSA) Area 13 Liaison Report'. It says: 'On October 18, WAGSA GSRs, DCMs and Officers filled five positions for the next two years: Delegate: Kesi L, who currently serves as Alternate Delegate; Alternate Delegate: Joni D., current WAGSA/WAIA liaison'. 'Next two years' (volunteers for 2027-2028) = Panel 77. The source is a secondary, draft document; the Area 13 site is not yet updated."
+   "notes": "Verified from the PDF text of the WAIA (DC intergroup) board draft minutes of 11/10/2026, section 'Washington Area General Service Assembly (WAGSA) Area 13 Liaison Report'. It says: 'On October 18, WAGSA GSRs, DCMs and Officers filled five positions for the next two years: Delegate: Kesi L, who currently serves as Alternate Delegate; Alternate Delegate: Joni D., current WAGSA/WAIA liaison'. 'Next two years' (volunteers for 2027-2028) = Panel 77. The source is a secondary, draft document; the Area 13 site is not yet updated. Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Oct 25, 2026; user-provided)."
   },
   {
    "area": 14,
@@ -89,8 +93,8 @@
    "panel77_alternate": "Pete W.",
    "confidence": "high",
    "source_url": "",
-   "source_note": "Area 14 assembly minutes, October 2026, p. 22",
-   "notes": "Area 14's October 2026 assembly minutes (p. 22) list the Panel 77 officers elected at the Third Legacy voting meeting on Sunday, Oct 4, 2026: Delegate Nicole D., Alternate Delegate Pete W. This is the new panel, not Panel 75, whose delegate is Lori P.; the Panel 75 alternate, who signs her reports Nicole D., is likely the same person."
+   "source_note": "User-provided e-mail announcement, Oct 12, 2026",
+   "notes": "Elected at the Third Legacy voting of the October 2026 assembly (Sun Oct 4, 2026): Delegate Nicole D., Alternate Delegate Pete W., as the area's e-mail announcement relayed to Conference members (Oct 12, 2026; user-provided) confirms. This is the new panel, not Panel 75, whose delegate is Lori P.; the Panel 75 alternate, who signs her reports Nicole D., is likely the same person."
   },
   {
    "area": 15,
@@ -101,7 +105,7 @@
    "panel77_delegate": "Donna W.",
    "panel77_alternate": "Bron F.",
    "source_url": "https://area15aa.org/wp-content/uploads/2026/10/Early-Bird-Minutes-October-2026-Eng.pdf",
-   "notes": "The Area 15 October 2026 'Early Bird Minutes' (posted 2026-10-07) list the Panel 77 Election Results: Delegate Donna W.; Alternate Delegate Bron F.; Area Chairperson Alan T.; Treasurer Tom S.; Registrar Paul M.; Recording Secretary Debbie C. The election was held at the Oct 2-4, 2026 General Service Assembly at the Westin Cape Coral. The program (https://area15aa.org/wp-content/uploads/2026/10/2026-OCT-Program-Westin-Cape-Coral-Final.pdf) lists the 'Panel 77 Trusted Servant Election' on Sunday Oct 4 after the 9:00am Business Meeting. Under current practice the Alternate Delegate also chairs the State Convention committee."
+   "notes": "The Area 15 October 2026 'Early Bird Minutes' (posted 2026-10-07) list the Panel 77 Election Results: Delegate Donna W.; Alternate Delegate Bron F.; Area Chairperson Alan T.; Treasurer Tom S.; Registrar Paul M.; Recording Secretary Debbie C. The election was held at the Oct 2-4, 2026 General Service Assembly at the Westin Cape Coral. The program (https://area15aa.org/wp-content/uploads/2026/10/2026-OCT-Program-Westin-Cape-Coral-Final.pdf) lists the 'Panel 77 Trusted Servant Election' on Sunday Oct 4 after the 9:00am Business Meeting. Under current practice the Alternate Delegate also chairs the State Convention committee. Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Oct 6, 2026; user-provided)."
   },
   {
    "area": 17,
@@ -112,50 +116,57 @@
    "panel77_delegate": "Sean F.",
    "panel77_alternate": "Deborah L.",
    "source_url": "https://area17aa.org/panel63/wp-content/uploads/2026/11/WTB-Elections-Assembly-2026-2.pdf",
-   "notes": "The What-To-Take-Back sheet for the 'Elections Assembly November 7-8, 2026' (PDF text extracted and read) says: 'Area 17, Panel 77 Area Officers: Delegate- Sean F., Alt. Delegate- Deborah L'. The Panel 75 officers were Delegate Deborah S. and Alternate Sean F., so Sean F. moves up from alternate. The new Chair is Sean C."
+   "notes": "The What-To-Take-Back sheet for the 'Elections Assembly November 7-8, 2026' (PDF text extracted and read) says: 'Area 17, Panel 77 Area Officers: Delegate- Sean F., Alt. Delegate- Deborah L'. The Panel 75 officers were Delegate Deborah S. and Alternate Sean F., so Sean F. moves up from alternate. The new Chair is Sean C. Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Nov 10, 2026; user-provided)."
   },
   {
    "area": 19,
    "area_name": "Chicago, Illinois",
-   "status": "unknown",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
-   "confidence": "low",
-   "source_url": "https://www.aa-nia.org/links",
-   "notes": "As of Nov 24, 2026: The area website could not be read, and no other public source gives the Panel 77 election date or result. Public event listings show a Chicago Area Service Assembly (CASA) on Sat Nov 21, hosted by District 12, but not whether it held the delegate election; the Panel 75 delegate is Robert J."
+   "status": "elected",
+   "panel77_delegate": "Marybeth G.",
+   "panel77_alternate": "Laura B.",
+   "confidence": "high",
+   "source_url": "",
+   "notes": "Elected by Sept 25, 2026, the date of the area's own message asking for its results to be forwarded; the announcement does not give the election date. Announced in the area's e-mail relayed to Conference members (Sept 28, 2026); provided by the user Dec 1, 2026.",
+   "source_note": "User-provided e-mail announcement, Sept 28, 2026",
+   "user_provided": true,
+   "election_date": null
   },
   {
    "area": 21,
    "area_name": "Southern Illinois",
-   "status": "held_results_not_found",
+   "status": "elected",
    "election_date": "2026-09-13",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
-   "confidence": "medium",
+   "panel77_delegate": "Tim C.",
+   "panel77_alternate": "Jeff T.",
+   "confidence": "high",
    "source_url": "https://ildistrict13.com/event/september-2026-area-21-assembly-in-person-zoom-panel-77-officer-elections-for-area-21/",
-   "notes": "As of Nov 24, 2026: The Panel 77 officer election assembly was held Sept 13 in Vandalia, but no public source names the delegate or alternate. September minutes are normally approved at the next assembly, Dec 13 in Edwardsville, so results may surface in its agenda or minutes, which District 11 usually reposts."
+   "notes": "Elected at the Sept 13, 2026 Panel 77 officer election assembly in Vandalia. Announced in the area's e-mail relayed to Conference members (Sept 24, 2026); provided by the user Dec 1, 2026.",
+   "source_note": "User-provided e-mail announcement, Sept 24, 2026",
+   "user_provided": true
   },
   {
    "area": 22,
    "area_name": "Northern Indiana",
-   "status": "held_results_not_found",
-   "confidence": "medium",
+   "status": "elected",
+   "confidence": "high",
    "election_date": "2026-10-11",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
+   "panel77_delegate": "Brook M.",
+   "panel77_alternate": "Keithan D.",
    "source_url": "https://area22indiana.org/wp-content/uploads/2026/07/Election-Assembly-Flyer-2026.pdf",
-   "notes": "As of Nov 24, 2026: The Election Assembly was held Oct 11 at Twelve Mile Community Center, but area22indiana.org still lists Panel 75 delegate Karin O. Minutes are posted only after the next assembly approves them, so the election minutes, likely approved Nov 22 in Fort Wayne, may appear in the coming weeks or months."
+   "notes": "Elected at the Oct 11, 2026 Election Assembly at Twelve Mile Community Center. Announced in the area's e-mail relayed to Conference members (Oct 12, 2026); provided by the user Dec 1, 2026.",
+   "source_note": "User-provided e-mail announcement, Oct 12, 2026",
+   "user_provided": true
   },
   {
    "area": 24,
    "area_name": "Iowa",
    "status": "elected",
-   "confidence": "medium",
+   "confidence": "high",
    "election_date": "2026-10-17",
    "panel77_delegate": "Nate W.",
-   "panel77_alternate": null,
+   "panel77_alternate": "Beth C.-D.",
    "source_url": "http://www.aaquadcities.org/wp-content/uploads/2026/11/2611-District-9-Nov.pdf",
-   "notes": "Source: public minutes of the Nov 1, 2026 District 9 meeting (Quad Cities, Iowa), where the DCM's report on the Area 24 Fall Conference (Oct 16-18, Cedar Falls) lists the newly elected area officers: Delegate Nate W.; the alternate delegate is given only as Beth (no initial). The elections were in the Saturday Oct 17 business meeting. aa-iowa.org publishes no officer names."
+   "notes": "Source: public minutes of the Nov 1, 2026 District 9 meeting (Quad Cities, Iowa), where the DCM's report on the Area 24 Fall Conference (Oct 16-18, Cedar Falls) lists the newly elected area officers, Delegate Nate W. and alternate 'Beth'; the elections were in the Saturday Oct 17 business meeting. Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Oct 25, 2026; user-provided), which gives the alternate's hyphenated surname, recorded in the Final Report form Beth C.-D. aa-iowa.org publishes no officer names."
   },
   {
    "area": 27,
@@ -166,7 +177,7 @@
    "panel77_alternate": null,
    "confidence": "high",
    "source_url": "https://aa-acadiana.org/wp-content/uploads/2026/08/2027-28-Area-27-Committee-Chair-Candidates.jpg",
-   "notes": "As of Nov 24, 2026: The Aug 15–16 Q3 assembly in Alexandria was the election assembly, and a late-August call for 2027–28 committee chairs indicates it took place. The area website does not print officer names; the Jan 16–17, 2027 Baton Rouge assembly materials or a district Delegate's Report flyer are the likeliest sources."
+   "notes": "As of Dec 1, 2026: The Aug 15–16 assembly in Alexandria was the election assembly (the area's 'What is Area?' page says the third assembly of an even year elects the area officers), and a late-August call for 2027–28 committee chairs (linked) indicates it took place. The area website prints no officer names, and no Area 27 announcement is among the e-mails relayed to Conference members. The new officers start at the Jan 16–17, 2027 assembly in Baton Rouge, whose materials are the likeliest source."
   },
   {
    "area": 30,
@@ -182,35 +193,41 @@
   {
    "area": 32,
    "area_name": "Central Michigan",
-   "status": "held_results_not_found",
-   "confidence": "medium",
+   "status": "elected",
+   "confidence": "high",
    "election_date": "2026-10-04",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
+   "panel77_delegate": "James P.",
+   "panel77_alternate": "Sharon S.",
    "source_url": "https://www.cmia32.org/wp-content/uploads/2026/09/Area-Assembly-Oct-2026-3.pdf",
-   "notes": "As of Nov 24, 2026: Per the handbook, the delegate and alternate were to be elected at the Oct 4 assembly at Somerset Beach Campground, Jerome; no result is public, and cmia32.org still lists Panel 75 delegate Jon S. The next assembly, where the other officers are elected, is Dec 6 in Essexville."
+   "notes": "Elected Oct 4, 2026 at the assembly at Somerset Beach Campground, Jerome (the announcement gives the date). Announced in the area's e-mail relayed to Conference members (Oct 12, 2026); provided by the user Dec 1, 2026.",
+   "source_note": "User-provided e-mail announcement, Oct 12, 2026",
+   "user_provided": true
   },
   {
    "area": 33,
    "area_name": "Southeast Michigan",
-   "status": "held_results_not_found",
-   "confidence": "medium",
+   "status": "elected",
+   "confidence": "high",
    "election_date": "2026-10-18",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
+   "panel77_delegate": "Tracey T.",
+   "panel77_alternate": "Andrew B.",
    "source_url": "https://aa-semi.org/area-assembly/",
-   "notes": "As of Nov 24, 2026: Officers are elected at the October Election Assembly in even years (Oct 18 this year), but no public source names the Panel 77 delegate; aa-semi.org still lists Panel 75 delegate Cheryl B. and alternate Edgar L. Minutes or news may follow the next assembly, Dec 13 at Madison High School."
+   "notes": "Elected at the Oct 18, 2026 Election Assembly. Announced in the area's e-mail relayed to Conference members (Oct 25, 2026); provided by the user Dec 1, 2026.",
+   "source_note": "User-provided e-mail announcement, Oct 25, 2026",
+   "user_provided": true
   },
   {
    "area": 36,
    "area_name": "Southern Minnesota",
-   "status": "held_results_not_found",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
+   "status": "elected",
+   "panel77_delegate": "Jennifer A.",
+   "panel77_alternate": "Dan H.",
    "confidence": "high",
-   "source_url": "https://www.district22mn.com/uploads/1/1/9/0/119072857/november_minutes_202026.pdf",
-   "notes": "As of Nov 24, 2026: The election assembly was held Oct 17 at Jordan Community Center; District 22's November minutes confirm new officers were elected but do not name them. The likeliest sources are the December issue of the quarterly Pigeon newsletter and the Dec 9 officers transition meeting.",
-   "election_date": "2026-10-17"
+   "source_url": "",
+   "notes": "Elected at the Oct 17, 2026 election assembly at Jordan Community Center. Announced in the area's e-mail relayed to Conference members (Oct 18, 2026); provided by the user Dec 1, 2026.",
+   "election_date": "2026-10-17",
+   "source_note": "User-provided e-mail announcement, Oct 18, 2026",
+   "user_provided": true
   },
   {
    "area": 38,
@@ -221,18 +238,20 @@
    "panel77_alternate": "Rob W.",
    "confidence": "high",
    "source_url": "https://drive.google.com/file/d/14Bd11WoaX9IgTLV7a0AazhazB-n1oFTH/view",
-   "notes": "Verified by downloading the public Drive PDF 'Area 38 Fall Assembly, October 3rd & 4th, 2026 ... Summary of Actions'. It says: 'Laura S. was elected Panel 77 Delegate on the second ballot' (59 votes) and 'Rob W. was elected Panel 77 Alternate Delegate on the first ballot' ('exactly two-thirds'). Laura S. was the Panel 75 Alternate. Elections were on Sunday Oct 4 per the assembly agenda."
+   "notes": "Verified by downloading the public Drive PDF 'Area 38 Fall Assembly, October 3rd & 4th, 2026 ... Summary of Actions'. It says: 'Laura S. was elected Panel 77 Delegate on the second ballot' (59 votes) and 'Rob W. was elected Panel 77 Alternate Delegate on the first ballot' ('exactly two-thirds'). Laura S. was the Panel 75 Alternate. Elections were on Sunday Oct 4 per the assembly agenda. Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Oct 12, 2026; user-provided)."
   },
   {
    "area": 39,
    "area_name": "Western Missouri",
-   "status": "held_results_not_found",
+   "status": "elected",
    "confidence": "high",
    "election_date": "2026-09-20",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
+   "panel77_delegate": "Jon M.",
+   "panel77_alternate": "Cliff P.",
    "source_url": "http://wamo-aa.org/wp-content/uploads/2026/08/September-2026-Area-39-Agenda.pdf",
-   "notes": "As of Nov 24, 2026: Elections were held Sun Sept 20 at the Sept 19–20 assembly in Sedalia, but the area website still lists Panel 75 delegate Greg G. and alternate Jon M. The likeliest next source is the Jan 16–17, 2027 assembly materials or an update to the About Area 39 and Delegate's Corner pages."
+   "notes": "Elected Sun Sept 20, 2026 at the Sept 19–20 assembly in Sedalia. The outgoing delegate's announcement says the delegate-elect was the Panel 75 alternate and the new alternate the Panel 75 area chair. Announced in the area's e-mail relayed to Conference members (Sept 24, 2026); provided by the user Dec 1, 2026.",
+   "source_note": "User-provided e-mail announcement, Sept 24, 2026",
+   "user_provided": true
   },
   {
    "area": 40,
@@ -240,10 +259,10 @@
    "status": "elected",
    "confidence": "high",
    "election_date": "2026-09-26",
-   "panel77_delegate": "Jessica W.",
-   "panel77_alternate": null,
+   "panel77_delegate": "Jessica E. W.",
+   "panel77_alternate": "Lynne W.",
    "source_url": "https://www.aa-montana.org/district-sites/dist61/docs/2026-October-Minutes.pdf",
-   "notes": "District 61 (Helena) business meeting minutes of Oct 1, 2026, posted on the area website, contain this DCM report: 'we did elect a new slate of Area officers... congrats to Jessica EW from Kalispell who was elected to be our new delegate.' Recorded as first name plus last initial; the agenda prints her as 'Jessica E. W.', and she was the Panel 75-term Area Chair. The Fall Assembly agenda (https://www.aa-montana.org/pdf/area/2026FallAssemblyAgenda.pdf) put the 'Area 40 Elections' on Saturday Sept 26, 1:30-3:30 pm, for Delegate, Area Chair/Alternate Delegate, Treasurer and Secretary. In Area 40 the alternate delegate is the combined Area Chair/Alternate Delegate seat, and no published source names who won it, so the alternate is left null. The source is a district report, not area minutes; the Fall 2026 assembly minutes are not posted yet."
+   "notes": "District 61 (Helena) business meeting minutes of Oct 1, 2026, posted on the area website, contain this DCM report: 'we did elect a new slate of Area officers... congrats to Jessica EW from Kalispell who was elected to be our new delegate.' The Fall Assembly agenda (https://www.aa-montana.org/pdf/area/2026FallAssemblyAgenda.pdf) prints her as 'Jessica E. W.', the form recorded here; she was the Panel 75-term Area Chair. The agenda put the 'Area 40 Elections' on Saturday Sept 26, 1:30-3:30 pm, for Delegate, Area Chair/Alternate Delegate, Treasurer and Secretary; in Area 40 the alternate delegate holds the combined Area Chair/Alternate Delegate seat. The area's e-mail announcement relayed to Conference members (Sept 28, 2026; user-provided) names both officers, with Lynne W. as the new alternate delegate."
   },
   {
    "area": 42,
@@ -251,23 +270,25 @@
    "status": "elected",
    "election_date": "2026-09-12",
    "panel77_delegate": "Lisa I.",
-   "panel77_alternate": null,
+   "panel77_alternate": "Jodie G.",
    "confidence": "high",
    "source_url": "https://nevadaarea42.org/wp-content/documents/en/Assembly/fall-2026-area-42-election-assembly.pdf",
-   "notes": "Elected at the Area 42 election assembly (Sept 11-13, 2026, Tonopah; Panel 77 elections began Sat Sept 12). The area website had not posted results as of 2026-10-19; the source URL is the assembly agenda. Alternate not known.",
-   "source_note": "User-provided, Oct 20, 2026",
+   "notes": "Elected at the Area 42 election assembly (Sept 11-13, 2026, Tonopah; Panel 77 elections began Sat Sept 12). The area website had not posted results as of 2026-10-19; the source URL is the assembly agenda. Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Sept 13, 2026; user-provided).",
+   "source_note": "User-provided, Oct 20, 2026; e-mail announcement Sept 13, 2026",
    "user_provided": true
   },
   {
    "area": 44,
    "area_name": "Northern New Jersey",
-   "status": "held_results_not_found",
+   "status": "elected",
    "election_date": "2026-10-17",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
-   "confidence": "medium",
-   "source_url": "https://www.nnjaa.org/intergroup/news_notes/news_notes_current.pdf",
-   "notes": "As of Nov 24, 2026: The Oct 17 election assembly took place; the November Intergroup News N Notes says the elections are complete but refers readers to assembly handouts that are not online. The Winter 2026 issue of the area newsletter This Day, expected around December, is the likeliest next source."
+   "panel77_delegate": "Stacey S.",
+   "panel77_alternate": "Jim O.",
+   "confidence": "high",
+   "source_url": "",
+   "notes": "Elected at the Oct 17, 2026 election assembly. Announced in the area's e-mail relayed to Conference members (Oct 18, 2026); provided by the user Dec 1, 2026.",
+   "source_note": "User-provided e-mail announcement, Oct 18, 2026",
+   "user_provided": true
   },
   {
    "area": 47,
@@ -278,7 +299,7 @@
    "panel77_delegate": "Liza C.",
    "panel77_alternate": "Brian M.",
    "source_url": "http://aacny.org/minutes_2026/091326.pdf",
-   "notes": "The Area 47 minutes of the September 13, 2026 assembly (Syracuse NY and online) have an 'AREA ELECTIONS - PANEL 77' section, moderated by past delegate Christopher M. Results: Delegate Liza C. (Canandaigua); Alternate Delegate Brian M. (Rochester); Area Chairperson Bonnie G.; Treasurer Greg K.; Registrar Franklin H.; Recording Secretary Katherine W. The Secretary-elect resigned and that seat goes to a Third Legacy vote at the next assembly. The outgoing Panel 75 delegate is Cindy D. The minutes are pending approval at the October assembly."
+   "notes": "The Area 47 minutes of the September 13, 2026 assembly (Syracuse NY and online) have an 'AREA ELECTIONS - PANEL 77' section, moderated by past delegate Christopher M. Results: Delegate Liza C. (Canandaigua); Alternate Delegate Brian M. (Rochester); Area Chairperson Bonnie G.; Treasurer Greg K.; Registrar Franklin H.; Recording Secretary Katherine W. The Secretary-elect resigned and that seat goes to a Third Legacy vote at the next assembly. The outgoing Panel 75 delegate is Cindy D. The minutes are pending approval at the October assembly. Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Oct 6, 2026; user-provided)."
   },
   {
    "area": 49,
@@ -286,10 +307,10 @@
    "status": "elected",
    "confidence": "high",
    "election_date": "2026-09-19",
-   "panel77_delegate": "Jeannie B.",
+   "panel77_delegate": "Jeanne B.",
    "panel77_alternate": "Justin K.",
    "source_url": "https://aaseny.org/wp-content/uploads/2026/11/9.19.26-Assembly-Minutes-ENG.pdf",
-   "notes": "Verified from the PDF text of the 'SENY Assembly Minutes, September 19th, 2026', section 'Panel 77 Area 49 Elections': 'Jeannie B. was elected as Panel 77 Delegate with substantial unanimity.' and 'Justin K. was elected at Panel 77 Alternate Delegate with substantial unanimity.' Also elected: Area Chair Shawn K. and Treasurer Mike O. Tech Officer and Registration Officer were left OPEN for a November special election. Correction to the earlier note: these minutes list the P75 Alternate Delegate as Jeanne C., so Jeannie B. has a different last initial and should not be assumed to be the P75 alternate. Justin K. was the P75 Registration Officer."
+   "notes": "Elected Sept 19, 2026 with substantial unanimity (SENY assembly minutes, section 'Panel 77 Area 49 Elections', linked): delegate Jeanne B., alternate Justin K. The minutes spell the delegate 'Jeannie B.', but the outgoing Panel 75 delegate's e-mail announcement relayed to Conference members (Sept 24, 2026; user-provided) spells it Jeanne three times, and so do the other SENY documents checked on Dec 1, 2026 (the About SENY page, the 2026 agendas and rosters in The Link), so 'Jeannie' is taken as a typo in the minutes. She is very likely the Panel 75 alternate delegate, whom the About SENY page lists as Jeanne B. (the minutes' roster says Jeanne C.). Justin K. was the Panel 75 Registration Officer. Also elected: Area Chair Shawn K. and Treasurer Mike O."
   },
   {
    "area": 51,
@@ -300,18 +321,20 @@
    "panel77_alternate": null,
    "confidence": "medium",
    "source_url": "https://nc23.org/wp-content/uploads/November-2026-District-Meeting-Minutes-.pdf",
-   "notes": "As of Nov 24, 2026: The Nov 7–8 Fall Election Assembly took place (District 23 minutes report 346 attending), but no public source names the Panel 77 delegate or alternate. The December Beaming Beacon delegate newsletter, usually posted in the first week of the month, is the likeliest next source."
+   "notes": "As of Dec 1, 2026: The Nov 7–8 Fall Election Assembly took place (District 23 minutes, linked, report 346 attending), but no public source or e-mail announcement names the Panel 77 delegate or alternate. The December Beaming Beacon was not yet posted; the January 2027 issue, the new delegate's first, should list the new officers in its contacts box."
   },
   {
    "area": 52,
    "area_name": "North Dakota",
-   "status": "held_results_not_found",
+   "status": "elected",
    "election_date": "2026-09-12",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
-   "confidence": "medium",
+   "panel77_delegate": "Jason G.",
+   "panel77_alternate": "Adam D.",
+   "confidence": "high",
    "source_url": "https://aanorthdakota.org/wp-content/uploads/2026/09/2026-Fall-Assembly-Agenda-last-min-update.pdf",
-   "notes": "As of Nov 24, 2026: The Sept 12 Fall Assembly at the Ramada Inn in Fargo had an Elections item, and the panel rotation points to a Panel 77 delegate vote, but no public source confirms the result. The area's service documents are password-protected, and nothing posted since names a delegate-elect."
+   "notes": "Elected at the Fall Assembly in Fargo (agenda date Sept 12, 2026). Announced in the area's e-mail relayed to Conference members (Sept 24, 2026); provided by the user Dec 1, 2026.",
+   "source_note": "User-provided e-mail announcement, Sept 24, 2026",
+   "user_provided": true
   },
   {
    "area": 53,
@@ -342,8 +365,8 @@
    "panel77_delegate": null,
    "panel77_alternate": null,
    "confidence": "medium",
-   "source_url": "https://assets.zyrosite.com/A1awEOLkPlHlP3Jq/area_57_newsletter_quarter_3.02-ALp28kv0x4F9EQeL.pdf",
-   "notes": "As of Nov 24, 2026: The Sept 13 Annual Assembly at Embassy Suites OU Med Center, Oklahoma City, was the election assembly and very likely held the vote, but no public source names the Panel 77 delegate. Likely next sources are a September or December Area 57 newsletter, or the area website after the Dec 6 quarterly meeting.",
+   "source_url": "https://aaoklahoma.org/event/area-57-quarterly-meeting-4/",
+   "notes": "As of Dec 1, 2026: The Sept 13 Annual Assembly in Oklahoma City was the election assembly and very likely held the vote, but no public source or e-mail announcement names the Panel 77 delegate. Area minutes are password-protected and the area newsletter is for members only, so the names will likely become public only after the Jan 1, 2027 rotation (aaoklahoma.org officer pages). The link is the area's public event listing.",
    "election_date": "2026-09-13"
   },
   {
@@ -366,7 +389,7 @@
    "panel77_delegate": "Tami D.",
    "panel77_alternate": "Marcia W.",
    "source_url": "https://dist23area60.org/wp-content/uploads/2026/11/23-informer-11.2026.pdf",
-   "notes": "Source: 'The 23 Informer', November 2026 newsletter of District 23 (Greensburg), Area 60 News: the Panel 77 officers elected at the Oct 4, 2026 Election Assembly in Pittsburgh include Delegate Tami D. and Alternate Delegate Marcia W. Mario D. remains the Panel 75 delegate through 2026."
+   "notes": "Source: 'The 23 Informer', November 2026 newsletter of District 23 (Greensburg), Area 60 News: the Panel 77 officers elected at the Oct 4, 2026 Election Assembly in Pittsburgh include Delegate Tami D. and Alternate Delegate Marcia W. Mario D. remains the Panel 75 delegate through 2026. Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Oct 13, 2026; user-provided)."
   },
   {
    "area": 65,
@@ -375,10 +398,10 @@
    "confidence": "high",
    "election_date": "2026-09-18/2026-09-20",
    "panel77_delegate": "Brandy H.",
-   "panel77_alternate": null,
+   "panel77_alternate": "Joe P.",
    "source_url": "",
-   "notes": "Elected at the NETA 65 fall election assembly (Sept 18-20, 2026).",
-   "source_note": "User-provided, Oct 19, 2026",
+   "notes": "Elected at the NETA 65 fall election assembly (Sept 18-20, 2026). Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Oct 2, 2026; user-provided).",
+   "source_note": "User-provided, Oct 19, 2026; e-mail announcement Oct 2, 2026",
    "user_provided": true
   },
   {
@@ -387,11 +410,11 @@
    "status": "elected",
    "election_date": "2026-10-03",
    "panel77_delegate": "Bella L.",
-   "panel77_alternate": null,
+   "panel77_alternate": "Patricia (Patty) H.",
    "confidence": "high",
    "source_url": "http://aa-seta.org/setahome.asp",
-   "notes": "Elected at the SETA General Assembly - Elections (Saturday, October 3, 2026, hybrid). The area website had not posted results as of 2026-10-19; the source URL is the home page that lists the election assembly. Alternate not known.",
-   "source_note": "User-provided, Oct 21, 2026",
+   "notes": "Elected at the SETA General Assembly - Elections (Saturday, October 3, 2026, hybrid). The area website had not posted results as of 2026-10-19; the source URL is the home page that lists the election assembly. Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Oct 6, 2026; user-provided).",
+   "source_note": "User-provided, Oct 21, 2026; e-mail announcement Oct 6, 2026",
    "user_provided": true
   },
   {
@@ -399,12 +422,12 @@
    "area_name": "Utah",
    "status": "elected",
    "election_date": "2026-09-25 to 2026-09-27",
-   "panel77_delegate": "Krien D.",
-   "panel77_alternate": null,
+   "panel77_delegate": "Kristen D.",
+   "panel77_alternate": "Diana J.",
    "confidence": "high",
    "source_url": "https://drive.google.com/file/d/1k9flSJaCqk3n8xPE-1xC8L7yDTjvYEEG/view",
-   "notes": "Elected at the Area 69 Fall Assembly Elections (Sept 25-27, 2026, District 3, Kamas). The area website had not posted results as of 2026-10-19; the source URL is the Area 69 Calendar of Events PDF that lists the election assembly (linked from https://sites.google.com/aaofutah.org/aa-of-utah/area-69-events). Alternate not known.",
-   "source_note": "User-provided, Oct 24, 2026",
+   "notes": "Elected at the Area 69 Fall Assembly Elections (Sept 25–27, 2026, District 3, Kamas; the linked source is the Area 69 calendar of events). The area's e-mail announcement relayed to Conference members (Oct 3, 2026; user-provided) names delegate Kristen D. and alternate Diana J. Area 69's 2026 committee and assembly minutes (March, April and August) list Kristen D. as the Panel 75 alternate delegate and Diana J. as communications chair. Corrected Dec 1, 2026: first entered as 'Krien D.'; the announcement and those minutes spell the name Kristen.",
+   "source_note": "User-provided, Oct 24, 2026; e-mail announcement Oct 3, 2026",
    "user_provided": true
   },
   {
@@ -413,10 +436,10 @@
    "status": "elected",
    "confidence": "high",
    "election_date": "2026-10-17",
-   "panel77_delegate": "Dave H.",
+   "panel77_delegate": "David (Dave) H.",
    "panel77_alternate": "Stefanie C.",
    "source_url": "https://www.aadistrict30va.org/wp/wp-content/uploads/2026/10/October-2026-District-Mins.pdf",
-   "notes": "Source: public minutes of the Oct 21, 2026 Virginia District 30 (Fredericksburg) meeting; the DCM's report on the VAC Fall Assembly (Oct 16-18, Falls Church) lists 'Panel 77 Officers (2027-2028)': Delegate Dave H., Alternate Delegate Stefanie C."
+   "notes": "Source: public minutes of the Oct 21, 2026 Virginia District 30 (Fredericksburg) meeting; the DCM's report on the VAC Fall Assembly (Oct 16-18, Falls Church) lists 'Panel 77 Officers (2027-2028)': Delegate Dave H., Alternate Delegate Stefanie C. Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Oct 25, 2026; user-provided), which gives the delegate's formal first name, David."
   },
   {
    "area": 72,
@@ -424,32 +447,36 @@
    "status": "elected",
    "confidence": "high",
    "election_date": "2026-10-03",
-   "panel77_delegate": "Lupita Y.",
+   "panel77_delegate": "Lupita Y. M.",
    "panel77_alternate": "Derek S.",
    "source_url": "https://www.district46aawa.org/uploads/1/1/7/9/11797862/2026-10_october_2026_assembly_minutes_final.pdf",
-   "notes": "Source is the official 'Western Washington Area 72 October 2026 Assembly Business Meeting Minutes' (Little Creek Casino, Shelton WA, Oct 3-4, 2026), linked from the District 46 site's Area 72 page. area72aa.org refused connections from here (ECONNREFUSED). Elections are the first business in the minutes, so 2026-10-03 is inferred as the day. Delegate: Lupita (printed as 'Lupita YM', recorded here as 'Lupita Y.'), current Alternate Delegate, elected on the 3rd ballot under Third Legacy with two-thirds against Jennifer R. Alternate Delegate: Derek S., current Area Chair, chosen by lot ('the hat') after 4 ballots against Jennifer. Other officers elected: Chair Lisa S., Alt Chair Jennifer R., Treasurer Eddy M-M. The area newsletter (news.area72aa.org) post-assembly articles are members-only."
+   "notes": "Source is the official 'Western Washington Area 72 October 2026 Assembly Business Meeting Minutes' (Little Creek Casino, Shelton WA, Oct 3-4, 2026), linked from the District 46 site's Area 72 page. area72aa.org refused connections from here (ECONNREFUSED). Elections are the first business in the minutes, so 2026-10-03 is inferred as the day. Delegate: Lupita (printed as 'Lupita YM'; the e-mail announcement writes 'Lupita Y. M.', the form recorded here), current Alternate Delegate, elected on the 3rd ballot under Third Legacy with two-thirds against Jennifer R. Alternate Delegate: Derek S., current Area Chair, chosen by lot ('the hat') after 4 ballots against Jennifer. Other officers elected: Chair Lisa S., Alt Chair Jennifer R., Treasurer Eddy M-M. The area newsletter (news.area72aa.org) post-assembly articles are members-only. Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Oct 6, 2026; user-provided)."
   },
   {
    "area": 73,
    "area_name": "West Virginia",
-   "status": "held_results_not_found",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
-   "confidence": "medium",
+   "status": "elected",
+   "panel77_delegate": "Sue M.",
+   "panel77_alternate": "Jeff M.",
+   "confidence": "high",
    "source_url": "https://ed495df2-9478-4b68-9a60-d219ab7f66ad.usrfiles.com/ugd/69408f_93fd83286c764d1a86f2a260bd334538.pdf",
-   "notes": "As of Nov 24, 2026: Panel 77 elections were scheduled for Sept 12 at the Sept 11–13 Fall Assembly in Elkins; no public source names the results, and the November area newsletter has none. Likely next sources are a December area newsletter, District 11's November minutes, or the Mar 19–21, 2027 Spring Assembly materials.",
-   "election_date": "2026-09-12"
+   "notes": "Elected at the Sept 11–13, 2026 Fall Assembly in Elkins (elections set for Sept 12). The announcement says the delegate-elect was the Panel 75 alternate. Announced in the area's e-mail relayed to Conference members (Sept 15, 2026); provided by the user Dec 1, 2026.",
+   "election_date": "2026-09-12",
+   "source_note": "User-provided e-mail announcement, Sept 15, 2026",
+   "user_provided": true
   },
   {
    "area": 75,
    "area_name": "Southern Wisconsin",
-   "status": "held_results_not_found",
+   "status": "elected",
    "election_date": "2026-11-07",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
+   "panel77_delegate": "Andrew I.",
+   "panel77_alternate": "Nancy S.",
    "confidence": "high",
    "source_url": "https://www.aamilwaukee.com/uploads/web%20hosting/2026%20SEP%20OCT%20GVLV%20NEWSLETTER.pdf",
-   "notes": "As of Nov 24, 2026: Officer elections were scheduled for the Sat Nov 7 Service Assembly at the Area 75 Conference (Ingleside Hotel, Pewaukee); no result has been published. The Jan/Feb 2027 Area 75 Grapevine/La Viña newsletter or the Jan 17, 2027 Winter Service Assembly materials are the likeliest next sources."
+   "notes": "Elected at the Sat Nov 7, 2026 Service Assembly (Area 75 Conference, Pewaukee). Announced in the area's e-mail relayed to Conference members (Nov 30, 2026); provided by the user Dec 1, 2026.",
+   "source_note": "User-provided e-mail announcement, Nov 30, 2026",
+   "user_provided": true
   },
   {
    "area": 79,
@@ -460,29 +487,33 @@
    "panel77_delegate": "Paul T.",
    "panel77_alternate": "Joanne C.",
    "source_url": "https://img1.wsimg.com/blobby/go/823bcd44-04b7-43cc-b380-ea62417f9f14/DCM%20REPORT%20NOV.%202026-19a4f82.pdf",
-   "notes": "Source: the District 4 (Comox Valley) DCM's monthly report for November 2026: 'The results of the Panel 77 election' at the Area 79 voting assembly in Port Alberni (Oct 24, 2026): Delegate Paul T., Alternate Delegate Joanne C."
+   "notes": "Source: the District 4 (Comox Valley) DCM's monthly report for November 2026: 'The results of the Panel 77 election' at the Area 79 voting assembly in Port Alberni (Oct 24, 2026): Delegate Paul T., Alternate Delegate Joanne C. Confirmed Dec 1, 2026 by the area's e-mail announcement relayed to Conference members (Oct 27, 2026; user-provided)."
   },
   {
    "area": 82,
    "area_name": "Nova Scotia/Newfoundland/Labrador",
-   "status": "held_results_not_found",
+   "status": "elected",
    "confidence": "high",
    "election_date": "2026-10-10",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
-   "source_url": "https://area82aa.org/wp-content/uploads/2026/10/Fall-Quarterly-AO-and-DCM-Meeting-October-25-2026.pdf",
-   "notes": "As of Nov 24, 2026: Elections were almost certainly held Oct 10 at the Fall Assembly in Corner Brook; Oct 25 minutes call it the outgoing delegate's last Area Officer/DCM meeting but name no successor. Last year the Fall Assembly minutes were posted Dec 15, so the names will likely appear around mid-December."
+   "panel77_delegate": "Basil M.",
+   "panel77_alternate": "Paul B.",
+   "source_url": "",
+   "notes": "Elected at the Fall Assembly in Corner Brook (Oct 10, 2026 weekend). Area 82 calls its delegate the General Service Delegate (GSD). Announced in the area's e-mail relayed to Conference members (Oct 13, 2026); provided by the user Dec 1, 2026.",
+   "source_note": "User-provided e-mail announcement, Oct 13, 2026",
+   "user_provided": true
   },
   {
    "area": 83,
    "area_name": "Eastern Ontario",
-   "status": "held_results_not_found",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
-   "confidence": "medium",
+   "status": "elected",
+   "panel77_delegate": "Bill C.",
+   "panel77_alternate": "Jill B.",
+   "confidence": "high",
    "source_url": "https://www.area83aa.org/wp-content/uploads/2026/09/20260919-Fall-2026-Assembly-Agenda-Final-2.pdf",
-   "notes": "As of Nov 24, 2026: Panel 77 officers were to be elected Nov 1 at the Fall Assembly in Kingston, and Ottawa Intergroup minutes imply the vote took place; the area's results post appears to be members-only. Likely public sources are the Toronto (GTA) Intergroup minutes or Ottawa's December Our Primary Purpose.",
-   "election_date": "2026-11-01"
+   "notes": "Elected Nov 1, 2026 at the Fall Assembly in Kingston. Announced in the area's e-mail relayed to Conference members (Nov 13, 2026); provided by the user Dec 1, 2026.",
+   "election_date": "2026-11-01",
+   "source_note": "User-provided e-mail announcement, Nov 13, 2026",
+   "user_provided": true
   },
   {
    "area": 85,
@@ -493,7 +524,7 @@
    "panel77_alternate": null,
    "confidence": "low",
    "source_url": "https://www.aa-nwo-area85.org/delegate",
-   "notes": "As of Nov 24, 2026: No fall 2026 assembly date or Panel 77 result has been published; the area assembly meets each spring and fall, and a fall 2026 delegate election is likely but unconfirmed. The area website, rarely updated, still lists Panel 75 delegate Joel C."
+   "notes": "As of Dec 1, 2026: No public source confirms the fall 2026 assembly or its result. The area's procedures call for officer elections in even years at one of its two yearly assemblies (the 2026 spring assembly was Apr 10, Vermilion Bay); the website still shows Panel 75 delegate Joel C. Likeliest sources: a new-delegate update on the website in early 2027, CERAASA 2027 (Feb 26–28) or the 77th GSC roster."
   },
   {
    "area": 88,
@@ -504,29 +535,31 @@
    "panel77_delegate": null,
    "panel77_alternate": null,
    "source_url": "https://aaregion88.org/wp-content/uploads/2026/11/bulletin-2026.pdf-8810.pdf",
-   "notes": "As of Nov 24, 2026: The annual general assembly (AGA) was held Nov 14 at Cap-St-Ignace; by the 2024 precedent it elected the Panel 77 delegate and alternate, but no result is posted. In 2025 the AGA minutes went online 8 days later, so they may appear on aaregion88.org in early December."
+   "notes": "As of Dec 1, 2026: The annual general assembly (AGA) was held Nov 14 at Cap-St-Ignace and by precedent elected the Panel 77 delegate and alternate delegate, but no result is posted: in 2025 the AGA minutes went online 8 days later, while this year none had appeared after 17 days (they may be on the members-only page), and the December district bulletins name no new regional officers. Likeliest sources: the delegate pages after Jan 1, 2027, or the AGA minutes before the February 2027 regional assembly."
   },
   {
    "area": 89,
    "area_name": "Northeast Quebec (Nord-Est du Québec)",
-   "status": "held_results_not_found",
-   "confidence": "medium",
+   "status": "elected",
+   "confidence": "high",
    "election_date": "2026-10-03",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
-   "source_url": "https://aa89.org/wp-content/uploads/Vol.44-numero-5-octobre-novembre.pdf",
-   "notes": "As of Nov 24, 2026: Elections were set for the Oct 3 general assembly; the region says the new executive will be introduced in the Dec–Jan Nordet, expected early December. The Dec 5 regional assembly in St-Augustin-de-Desmaures will also welcome the new trusted servants."
+   "panel77_delegate": "Michel C.",
+   "panel77_alternate": "Albert C.",
+   "source_url": "https://aa89.org/wp-content/uploads/Vol.44-numero-6-decembre-janvier-2026.pdf",
+   "notes": "Source: Le Nordet, vol. 44 no. 6 (Dec 2026–Jan 2027), p. 4, summary of the general assembly held Oct 3, 2026 in La Malbaie: Michel C. was elected delegate (unanimously) and Albert C. alternate delegate (by majority). Michel C. is the Panel 75 alternate listed on p. 2 of the same issue, so he moves up; the Panel 75 delegate, Jocelyne C., signs an end-of-term message on p. 3. Found and verified on the web Dec 1, 2026."
   },
   {
    "area": 91,
    "area_name": "Saskatchewan",
-   "status": "held_results_not_found",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
+   "status": "elected",
+   "panel77_delegate": "Mark A.",
+   "panel77_alternate": "Nicole C.",
    "confidence": "high",
    "source_url": "https://area78aa.org/november-2026/",
-   "notes": "As of Nov 24, 2026: The Election Assembly was held the Oct 16–18 weekend in Meadow Lake, as the Area 78 delegate's November report confirms, but no public source names the Panel 77 delegate or alternate. The area website still lists Panel 75 delegate Alison G. and alternate Jim J.",
-   "election_date": "2026-10-17"
+   "notes": "Elected at the Oct 16–18, 2026 Election Assembly in Meadow Lake, as the Area 78 delegate's November report (linked) confirms; the announcement's date line, \"October 19–21, 2027\", is a typo. Announced in the area's e-mail relayed to Conference members (Oct 25, 2026); provided by the user Dec 1, 2026.",
+   "election_date": "2026-10-17",
+   "source_note": "User-provided e-mail announcement, Oct 25, 2026",
+   "user_provided": true
   },
   {
    "area": 93,
@@ -535,9 +568,9 @@
    "election_date": "2026-11-15",
    "panel77_delegate": null,
    "panel77_alternate": null,
-   "confidence": "medium",
-   "source_url": "https://area93.org/wp-content/uploads/Assembly-Agenda-Nov-14-2026-Redacted.pdf",
-   "notes": "As of Nov 24, 2026: Elections were scheduled for the Nov 14–15 Area Assembly at Veterans Hall, Morro Bay; no result is posted, and area93.org still lists Panel 75 delegate Rudy M. After the 2024 election the officer list was updated in late January, so results will likely appear around January 2027."
+   "confidence": "high",
+   "source_url": "https://aascv.org/wp-content/uploads/2026/11/AASCV-Newsletter-2026-12.pdf",
+   "notes": "As of Dec 1, 2026: The Nov 14–15 Area Assembly in Morro Bay held its elections (the Santa Clarita Valley central office's December newsletter, linked, reports that a new delegate and alternate delegate were elected), but no public source names them, and area93.org still lists the Panel 75 officers. In 2024 the area's Q4 newsletter naming the new officers went up Dec 21, so the names will likely appear between late December 2026 and early January 2027."
   }
  ]
 }

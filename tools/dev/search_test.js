@@ -415,6 +415,17 @@ const TASK = [
   ['task-weekend', 'slido', NOHREF('#/weekends/2026-11-02/conference')],
   // the 2026-27 Grapevine chair is named in the fall 2026 packet: before it, she is no chair
   ['task-weekend', 'grapevine chair', NOT(/^Gail P\./, 1)],
+  // Panel 77 elects checked against the outgoing delegates' e-mail announcements (2026-12-01): corrected spellings,
+  // the "Formal (Nick) L." form, multi-part surname initials, alternates, and a web-found Quebec result
+  ['task-elect', 'Kristen D', T(/^Kristen D\./, 1), H(A(69), 3)],
+  ['task-elect', 'Jeanne B', T(/^Jeanne B\./, 1), H(A(49), 3)],
+  ['task-elect', 'Les H', T(/^Leslie \(Les\) H\./, 1)],
+  ['task-elect', 'Dave H', TD(/Area 71/, 3)],
+  ['task-elect', 'Lupita', T(/^Lupita Y\. M\./, 1)],
+  ['task-elect', 'Beth C', TD(/Area 24/, 5)],
+  ['task-elect', 'Marybeth', T(/^Marybeth G\./, 1), H(A(19), 3)],
+  ['task-elect', 'Joe P.', TD(/Area 65/, 5)],
+  ['task-elect', 'Michel C', TD(/Area 89/, 3)],
 ];
 
 // Date-dependent checks.

@@ -185,7 +185,9 @@ page is usually N-1) and quote the words that justify the change (names reduced 
   final|preference, options? [{start, end, preference}], note?, notes? [{text, ref}] (announced format changes and plans,
   e.g. from the board weekend reports: ref 'Q4 2026 board reports p. N'), refs}
 - `regional_forums` {rule {text, odd[], even[], refs}, list [{year, region, kind? additional|local|special|virtual,
-  start?, end?, month?, city, area?, status held|scheduled|cancelled|virtual, attendance?, first_timers?, note?, ref}],
+  start?, end? (as the Final Report prints them, which may count an arrival day), program_start?, program_end? (the
+  program days when GSO prints them, e.g. Box 4-5-9; the Reports page shows these), month?, city, venue?, venue_ref?
+  ('Box 4-5-9 Fall 2026 p. 3'), area?, status held|scheduled|cancelled|virtual, attendance?, first_timers?, note?, ref}],
   attendance [{year, attendance, first_timers?, livestream?, approx?, note?, ref}]}
 - `international_conventions` {pattern, list [{year, city, start?, end?, theme?, status, attendance?, note, ref}]}
 - `world_meetings` {pattern, list [{type WSM|REDELA, n, year, start?, end?, month?, place, theme?, status?, note?, ref}]}
@@ -226,12 +228,13 @@ page is usually N-1) and quote the words that justify the change (names reduced 
   text (own words, ≤ 34), due {year, month? | during? true} (only kind `committed` — committed to the General Service
   Board — may have no due; the page lists those under "No date set"), progress? [{date 'YYYY-MM-DD', status?
   done|progress|update, text (own words, ≤ 45), cite 'Q4 2026 board reports p. N' (PDF page of a board weekend's board &
-  committee reports) | 'Nov 6, 2026 PAI status grid p. N', also? [more pages of the same document]}] (news before it falls due)}
+  committee reports) | 'Nov 6, 2026 PAI status grid p. N' | 'Box 4-5-9 Fall 2026 p. N' (printed page of GSO's newsletter),
+  also? [more pages of the same document]}] (news before it falls due)}
 - `action_progress[]` — the same dated news for an Advisory Action follow-up: {action (advisory_actions id with a `due`),
   date, status?, text, cite, also?}. `--check` (check_progress) validates dates ('YYYY-MM-DD' exactly), length, cite form
   and page bounds (a 'Q[1-4] YYYY board reports' cite must name a known packet: board_meetings.json meetings[].source.short
   or pai.json decisions_source.short, bounded by its pages; a grid cite: the grid of that date, pai.json source /
-  previous_grid pages).
+  previous_grid pages; a Box 4-5-9 cite: an issue listed in build_data.py NEWSLETTER_PAGES, bounded by its pages).
 - `outcomes[]` — what became of a follow-up once it fell due: {action (advisory_actions id, e.g. 'p1110') or request
   (requests id), due_year, status done|progress|not_done|superseded|unclear|update (news before it falls due), text
   (own words), ref ('FRyy pP Lx-y', several joined by '; '), next_due?}. `superseded` takes that due off the pending list
@@ -286,12 +289,40 @@ page is usually N-1) and quote the words that justify the change (names reduced 
   in exactly one non-reference topic; sorted by Conference committee (Final Report order), most proposals first, reference
   last. Agenda entries = topics of kind item + general_topic + added.
 - `open_meetings[]` {id, by | null, date 'YYYY-MM-DD' | 'YYYY-MM' | null, approx, date_note, keys, text, cite, also?,
-  calendar_id? (calendar.json event), title? (heading of an entry with no proposals, e.g. 'Final agenda (early
-  February)'; else the body's name)}: every item still under consideration (and each held-over one) appears once. An
+  calendar_id? (calendar.json event), title? (heading of an entry with no proposals, e.g. 'Final agenda (February)'; else
+  the body's name)}: every item still under consideration (and each held-over one) appears once. An
   entry with no proposals is shown as a note under 'Also pending' until its date (a month: that month) has passed.
+- `conference_agenda?` (the next Conference's agenda as GSO lists it for each Conference committee; #/agenda/conference)
+  {conference, year (= 1950 + conference = source.conference_year), stage preliminary | final, title, as_of ('YYYY-MM' as
+  printed), issued (the file's date, after the fall board weekend), pages, drive_name, drive_url (Drive file), note (≤ 60
+  words), not_listed? [{id (a forwarded item key or agenda_topics id), note}], previous? (the list this one replaced, kept
+  when the final list arrives: {stage, title, as_of, issued, pages, drive_name, drive_url}), committees[] {committee (every
+  FCR.COMMITTEES id once, Final Report order), roman I-XIII in order, heading (as printed), page, items[] {id
+  '<COMMITTEE>-<letter>', letter (a, b, c … or A, B, C … in order), page, title (own words, ≤ 22 words), keywords? (1-12
+  search words: printed terms the title rewords), kind standing | ongoing | new | added, why, pai [keys], topic
+  (agenda_topics id | null), followups [followups.json request ids of that committee, due that year], actions [Advisory
+  Action ids], learn [Learn node ids], note?}}}. A `new` line carries exactly its topic's proposals. The topics' and
+  decisions' to_committee / to_provisional stay the board weekend's routing as its reports give it (a line can place an
+  entry elsewhere; the pages show both). Every forwarded item and non-reference topic is on one line or in not_listed. Cite
+  it as '77th GSC preliminary agenda p. N' (also in open_meetings, themes' now_cite and history; learn.json writes
+  '77th GSC preliminary agenda, p. N', or source '77th GSC preliminary agenda' with the page in `page`): each cite must name
+  a list pai.json holds (conference_agenda or its `previous`), and its pages are checked against that list. The pages
+  (Agenda Items, Committees, Advisory Actions, Learn, Board Weekends, Today, Calendar, Reports, search) show the list only
+  from its `issued` day (FCR.confAgenda.on, so ?today= works).
+- `submit_form?` (GSO's online form for proposing an agenda item, supplied by the user) {conference, year (= 1950 +
+  conference), url ('https://app.smartsheet.com/b/form/<id>'), deadline (ISO: the calendar rule pai-deadline's day in the
+  year before), deadline_time (the rule's time), deadline_expected (true while GSO has not printed that date), deadline_note
+  (own words, ≤ 60 words), note (≤ 45 words), user_provided: true, added (ISO)}. The one place the URL is kept: a
+  calendar.json event or drive.json doc names it with `"url_from": "pai.submit_form"` and gets the URL at build time
+  (link_submit_form); no other data/src file may spell out a Smartsheet link, and the Calendar must carry the deadline as an
+  explicit pai-deadline event on that day and time (check_submit_form). Linked from #/agenda (call to action,
+  #/agenda/submit), Today, the Calendar (item card and .ics), Reports, Learn (app_links 'pai_form') and search while
+  `FCR.paiForm().state` is 'open'; after the deadline the call to action, search, Reports and the Calendar say it has closed
+  (ask the area delegate), without the link; before the cycle opens ('early') it is not shown.
 - `reason_kinds` {kind: label} + `reason_kinds_about` {kind: one sentence}; `themes[]` (now / now_cite = this fall's
   outcome), `observations[]` (≤ 10, 'Heading: sentence.'), `last` (the cycle before), `history` {counts[], process[],
-  facts[]}. `--check` runs check_pai and check_pai_decisions (cites, page bounds, enums, counts, calendar ids).
+  facts[]}. `--check` runs check_pai, check_pai_decisions and check_conference_agenda (cites, page bounds, enums, counts,
+  calendar ids, agenda coverage).
 
 ## Study-feature data (tools/build_data.py STUDY_FILES; each optional; own words, every item page-cited)
 `--check` requires a printed Service Manual `page` (or a `source`) on every item with text/cue/duty/label, caps those fields at
@@ -299,7 +330,7 @@ page is usually N-1) and quote the words that justify the change (names reduced 
 - `data/src/learn.json` -> FCR.RAW.learn (always loaded; check_learn), `quiz[]` {q, a, wrong[3], node (Learn node), page | source,
   mode?, region?}: `mode` picks the view-quiz.js deck: none or 'manual' = Service Manual (#/quiz/manual); 'reports' = Reports &
   board weekends (#/quiz/reports; a question that would otherwise sit in the Service Manual deck must use it when its source
-  cites a Final Report, the board reports or a PAI grid); 'rules' = Draw rules & calendar; 'region' + region (a region id) = My
+  cites a Final Report, the board reports, a PAI grid, the Conference agenda or Box 4-5-9); 'rules' = Draw rules & calendar; 'region' + region (a region id) = My
   region (and that region's Draw rules deck). All (#/quiz/all) takes every question except other regions'; #/quiz/node/<id>
   takes the topic's questions whatever their mode.
 - `data/src/quiz_gen.json` -> FCR.RAW.quizGen (view-quiz.js decks #/quiz/concepts and #/quiz/committees):
@@ -367,6 +398,9 @@ Conferences and the clock
   `nextStart`, `nextEnd`, `nextDatesKnown`, `daysToNext` (whole calendar days); `nextConference` flips on the closing
   day. `reportPending` = the last Conference held (`lastConference`) has no Final Report loaded yet; it stays true from
   January to the next Conference while last year's report is missing.
+- `FCR.paiForm(isoDay?)` → GSO's proposal form (pai.json `submit_form`) as of that day (default `FCR.today()`):
+  `{conference, year, url, deadline, time, expected, note, deadlineNote, prev, state 'open'|'closed'|'early'}` or null;
+  'open' from the day after the deadline a year earlier (`prev`) through the deadline day, 'closed' after it.
 - `FCR.delegateChairs()` → `[{conference_year, ordinal, name, area, areaName, panel, region, country, alternate?,
   chosen_at, source}]` for 2009, 2010, 2017-2027.
 - `FCR.areaContributions(n)` → `[{year, report_year, active_groups, groups_contributed, pct_contributed, total,

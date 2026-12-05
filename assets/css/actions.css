@@ -40,8 +40,8 @@
 .aa-row.floor { border-left: 3px solid var(--accent); padding-left: 8px; }
 .aa-row.noaction .aa-text { color: var(--ink-2); }
 /* the action a #/actions/item/<id> link points at */
-.aa-row.aa-hit { background: color-mix(in srgb, var(--accent-wash) 40%, transparent); box-shadow: inset 3px 0 0 var(--accent); padding: 8px 8px 8px 11px; border-radius: 0 var(--radius, 6px) var(--radius, 6px) 0; scroll-margin-top: calc(var(--topbar-h, 57px) + 56px); }
-.aa-row.aa-hit:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.aa-row.aa-hit, .aa-fu.aa-hit { background: color-mix(in srgb, var(--accent-wash) 40%, transparent); box-shadow: inset 3px 0 0 var(--accent); padding: 8px 8px 8px 11px; border-radius: 0 var(--radius, 6px) var(--radius, 6px) 0; scroll-margin-top: calc(var(--topbar-h, 57px) + 56px); }
+.aa-row.aa-hit:focus, .aa-fu.aa-hit:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
 .aa-na { background: transparent; color: var(--ink-2); border: 1px dashed currentColor; }
 .aa-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--ink-2); }
 .aa-year { font-weight: 650; color: var(--ink); }

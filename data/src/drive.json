@@ -199,6 +199,12 @@
    "group": "For GSRs & DCMs"
   },
   {
+   "title": "Proposed agenda item (PAI) form for the 78th Conference (2028)",
+   "url_from": "pai.submit_form",
+   "why": "GSO’s online form for proposing an agenda item. Proposals received by September 30, 2027, 11:59 pm (expected by the usual rule) go to the 78th Conference in April 2028; later ones wait for the 79th. aa.org suggests asking your area delegate for the form; in Area 65 a proposal usually goes through the group, the district and the September Fall Assembly first.",
+   "group": "Forms & guidelines"
+  },
+  {
    "title": "F-30 GSO New Group Listing Guidelines/Form (rev. 4/2024, Appendix H)",
    "url": "https://www.aa.org/gso-new-group-listing-guidelinesform",
    "why": "The form a new group sends to be listed with GSO, with GSO's guidelines: groups not meetings, preferred district and area, primary contact, the 30-day pending period. Printed in the manual as Appendix H (p. 117).",
@@ -249,7 +255,13 @@
   {
    "title": "Box 4-5-9 (F-36): GSO's quarterly newsletter, back issues",
    "url": "https://www.aa.org/box-459",
-   "why": "GSO's newsletter archive, from Oct-Nov 2004 to Summer 2026. A main source for GSR reports (p. 11), and the way a region's groups hear of a regional trustee opening (p. 54).",
+   "why": "GSO's newsletter archive, from Oct-Nov 2004 to Fall 2026. A main source for GSR reports (p. 11), and the way a region's groups hear of a regional trustee opening (p. 54).",
+   "group": "Newsletters & reports"
+  },
+  {
+   "title": "Box 4-5-9 Fall 2026 (F-36, Vol. 74 No. 4)",
+   "url": "https://www.aa.org/sites/default/files/newsletters/F-36_Box_459_Fall_2026.pdf",
+   "why": "The fall issue, posted in early December 2026: profiles of the new trustees and AAWS director, GSO's call for Northeast, Southwest and trustee-at-large/Canada résumés (due Jan 1, 2027), the 2026-27 Regional Forums with their hotels, the Big Book Fifth Edition's Feb 1, 2027 date, and news of the Everything A.A. app and the new contributions platform.",
    "group": "Newsletters & reports"
   },
   {
@@ -271,28 +283,34 @@
    "group": "Newsletters & reports"
   },
   {
+   "title": "77th GSC preliminary agenda (as of November 2026)",
+   "url": "https://drive.google.com/file/d/1XFvfUiLC2HV7JheTsvBDjG9c3cxnLx2K/view",
+   "why": "GSO's 5-page list, sent to Conference members in early December 2026, of what each of the 13 Conference committees is to take up in April 2027 (standing items, items carried over from 2026 and the new ones forwarded from proposals); the final list, with the EDW committee distribution, follows the February 2027 board meeting, and the Agenda Items page shows this one committee by committee.",
+   "group": "Board weekends, status grids & agenda"
+  },
+  {
    "title": "Fall 2026 board weekend: board & committee reports (Nov 2, 2026; minutes pending approval)",
    "url": "https://drive.google.com/file/d/1-bqgNNwXL_GGNzaYIW1dx4YV-mQLjUcB/view",
    "why": "The 80-page packet from the board's fourth quarterly meeting: the minutes (still pending approval), the AAWS and Grapevine board reports and each trustees' committee report. GSO sends it to Conference members; the Board Weekends page sums it up and cites its PDF pages.",
-   "group": "Board weekends & status grids"
+   "group": "Board weekends, status grids & agenda"
   },
   {
    "title": "Proposed agenda items status grid, Nov 6, 2026 (77th Conference)",
    "url": "https://drive.google.com/file/d/1NwdXEACgidShifAvcbLHL3kSlpQdD8Pt/view",
    "why": "GSO's 36-page grid of all 221 proposals after the fall board weekend: the 210 active ones with their reviewing body and status (forwarded, forwarded in a general topic, no action, or still under consideration), then the 11 withdrawn, superseded or removed. Sent to Conference members; the Agenda Items page summarizes it.",
-   "group": "Board weekends & status grids"
+   "group": "Board weekends, status grids & agenda"
   },
   {
    "title": "Proposed agenda items status grid, Nov 6, 2026 (Spanish edition)",
    "url": "https://drive.google.com/file/d/18Y4L8WU_kRCB8zn6M__UQiO7TNGwf8el/view",
    "why": "The same grid in Spanish (44 pages), also for Conference members. Its statuses agree with the English edition on every item, although its header still says Oct 1.",
-   "group": "Board weekends & status grids"
+   "group": "Board weekends, status grids & agenda"
   },
   {
    "title": "Proposed agenda items status grid, Oct 1, 2026 (77th Conference, as received)",
    "url": "https://drive.google.com/file/d/1tb17tOnuIhV0XO1uuGX-L7_0bNyEVy1T/view",
    "why": "The earlier grid sent to Conference members: all 221 proposals as received, with the body reviewing each of the 210 still active, before the trustees' committees met. Compare it with the Nov 6 grid to see what the fall weekend decided.",
-   "group": "Board weekends & status grids"
+   "group": "Board weekends, status grids & agenda"
   }
  ]
 }

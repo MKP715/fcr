@@ -5,8 +5,11 @@
      trustee_rotation:{regions_by_year_mod4:{'0'..'3': [region ids]}, tal:{'U.S.': year, Canada: year}},
      conference_dates:{YEAR:{start, end, place?, approx?, note?, source?}},
      rules:[{id, title, category, scope, rule, years, why, what_to_do, source, url?, confidence, approx?, projected?}],
-     events:[{id, title, category, scope, start, end, dates?, place?, area?, approx, status, label?, rule?,
-              why, what_to_do, source, url?, confidence}] }
+     events:[{id, title, category, scope, start, end, dates?, place?, area?, approx, status, label?, rule?, time?,
+              why, what_to_do, source, url?, url_from? ('pai.submit_form': GSO's proposal form, its URL filled in at build
+              time from pai.json; linked as url_label while FCR.paiForm() is open, left out before and after that, in the
+              item card and in the .ics export alike),
+              url_label?, confidence}] }
    scope: 'all' (everyone) | 'southwest' (the region) | 'area65' | a region id ('NE', 'PA', …) | 'area' (+ area: n, local to that area)
           | 'regions' (other regions' business: shown under "Everything" only)
    years: 'all' | 'even' | 'odd' | {every, from} | [YEAR, …] (only those years)
@@ -43,8 +46,10 @@
    UI.comingUp(box, {limit, scope, days}) renders a compact "Coming up" card with a "Full calendar →" link.
    An item's "In this app" links (appLinks) come from its rule or event id, from board_meetings.json once a weekend has
    ended (its calendar_id or a board meeting held during it -> #/weekends/<id>; an event a report dates ahead ->
-   #/weekends/<id>/<report>) and from pai.json open_meetings (-> #/agenda/body/<key>, /item/<key>, /status/under or
-   /status/deferred, /forwarded). */
+   #/weekends/<id>/<report>), from pai.json open_meetings (-> #/agenda/body/<key>, /item/<key>, /status/under or
+   /status/deferred, /forwarded) and, once GSO has issued it, from pai.json conference_agenda (the agenda steps of that
+   Conference's cycle, Area 65's pre-Conference sessions and the Conference itself -> #/agenda/conference); the deadline
+   GSO's proposal form is for (pai.json submit_form) links its call to action (#/agenda/submit) while the form is open. */
 (function () {
   'use strict';
   const FCR = window.FCR;
@@ -150,7 +155,8 @@
       start: s, end: e.dates && e.dates.length ? s : e.end || s, approx: !!e.approx,
       window: !!e.approx && num(e.end || s) - num(s) >= 6 && !/weekend/i.test(e.label || ''), label: e.label || '',
       place: e.place || '', status: e.status || 'scheduled', why: e.why || '', what_to_do: e.what_to_do || '',
-      source: e.source || '', url: e.url || '', confidence: e.confidence || 'medium', projected: false, time: '',
+      source: e.source || '', url: e.url || '', confidence: e.confidence || 'medium', projected: false, time: e.time || '',
+      urlLabel: e.url_label || '', form: e.url_from === 'pai.submit_form',
     }));
   }
   /** Drop rule occurrences that an explicit event already covers. */
@@ -308,15 +314,19 @@
       // A long "expected window" (Sep 12 – Nov 30) would paint a weeks-long banner in a calendar app: export it as a one-day
       // reminder on the day the window opens, with the window in the title.
       const long = o.window && num(o.end) - num(o.start) > 7, w = when(o).replace(/^about /, '');
+      // GSO's proposal form (url_from pai.submit_form): its link only while FCR.paiForm() says it is open on the day exported,
+      // as the item card does; once closed, the note the card shows instead
+      const fm = o.form && FCR.paiForm ? FCR.paiForm(todayStr()) : null, shut = !!(o.form && (!fm || fm.state !== 'open'));
       const desc = ['When: ' + when(o) + (o.label ? ' (' + o.label + ')' : '') + (o.approx ? ' — approximate' : '') + '.', o.why,
-        o.what_to_do ? 'What to do: ' + o.what_to_do : '', o.place ? 'Where: ' + o.place : '',
+        o.what_to_do ? 'What to do: ' + o.what_to_do : '', o.form && fm && fm.state === 'closed' ? 'The form’s deadline has passed; ask your area delegate for the next one.' : '',
+        o.place ? 'Where: ' + o.place : '',
         'Source: ' + o.source + ' (confidence: ' + o.confidence + ')'].filter(Boolean).join('\n\n');
       L.push('BEGIN:VEVENT', 'UID:' + o.key.replace(/[^A-Za-z0-9._-]/g, '-') + '@gsc-service-explorer', 'DTSTAMP:' + stamp,
         'DTSTART;VALUE=DATE:' + o.start.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + add(long ? o.start : o.end, 1).replace(/-/g, ''),
         'SUMMARY:' + icsText(long ? `${o.title} (expected ${w})` : (o.approx ? '(approx.) ' : '') + o.title), 'DESCRIPTION:' + icsText(desc),
         'CATEGORIES:' + icsText(catLabel(o.category)), 'TRANSP:TRANSPARENT');
       if (o.place) L.push('LOCATION:' + icsText(o.place));
-      if (/^https?:/.test(o.url)) L.push('URL:' + o.url);
+      if (/^https?:/.test(o.url) && !shut) L.push('URL:' + o.url);
       L.push('END:VEVENT');
     });
     L.push('END:VCALENDAR');
@@ -410,6 +420,14 @@
     const conf = (yy) => FCR.ordinal ? FCR.ordinal(yy - 1950) : (yy - 1950) + 'th';
     weekendLinks(o, add);
     agendaLinks(o, add);
+    // the next Conference's agenda by committee (pai.json conference_agenda), once GSO has issued it: from the agenda steps
+    // of its cycle (July before that Conference to June after it), Area 65's pre-Conference sessions and the Conference itself
+    const ca = ((FCR.RAW && FCR.RAW.pai) || {}).conference_agenda;
+    if (ca && ca.year && ca.issued && ca.issued <= todayStr()
+      && (/^(preliminary-agenda|final-agenda|background-posted|pre-conference-sessions|a65-delegate-precon|a65-spring-assembly)$/.test(id)
+        ? o.start >= `${ca.year - 1}-07-01` && o.start <= `${ca.year}-06-30` : /^(conference|gsc\d+)$/.test(id) && y === ca.year)) {
+      add(`The ${conf(ca.year)} Conference’s agenda, committee by committee`, '#/agenda/conference');
+    }
     const cy = FCR.Y(y) || y === FCR.latestYear + 1 ? y : null;   // years the Committees page can show (loaded + the projected next one)
     const P = y - 1949, Pok = FCR.panels.includes(P) || (FCR.predict && FCR.predict.pendingPanels && FCR.predict.pendingPanels().includes(P));
     if (/committee-draw|^panel\d+-draw$/.test(id)) { add(Pok ? `Panel ${P} forecast` : 'Predict', Pok ? `#/predict/${P}` : '#/predict'); add('How the lot works', '#/learn/cc_selection'); }
@@ -421,10 +439,16 @@
       add('What happens during Conference week', '#/learn/conference_week');
     }
     else if (/chairs-(elected|orientation)/.test(id)) { add('Chairs by year', cy ? `#/committees/${y}/chairs` : `#/committees/${FCR.latestYear}/chairs`); add('How chairs are elected', '#/learn/cc_chairs'); }
-    else if (/^(pai-|october-feedback|preliminary-agenda|final-agenda|background-posted|pai-status-grid)/.test(id)) add('How an idea becomes an agenda item', '#/learn/agenda_path');
+    else if (/^(pai-|october-feedback|preliminary-agenda|final-agenda|background-posted|pai-status-grid)/.test(id)) {
+      // the deadline GSO's proposal form is for (pai.json submit_form), while the form is open: its call to action
+      const fm = FCR.paiForm ? FCR.paiForm(todayStr()) : null;
+      if (o.ruleId === 'pai-deadline' && fm && fm.state === 'open' && o.start === fm.deadline) add(`Submit a proposal for the ${conf(fm.year)} Conference`, '#/agenda/submit');
+      add('How an idea becomes an agenda item', '#/learn/agenda_path');
+    }
     else if (/trustee|resumes-|openings-|class-a-deadline|director-searches|vacancy-cutoff|past-delegate-eligibility/.test(id)) { add('Seats opening', '#/timeline'); if (/sw-trustee|resume|trustee-elections/.test(id)) add('Regional trustees', '#/learn/regional_trustees'); }
     else if (/^gsb-|corporate-boards|^aaws-|^gv-board|board-sharing|advisory-actions|fiscal-year/.test(id)) add('Trustees & boards', '#/board');
     else if (/gso-staff-rotation/.test(id)) add('GSO staff desks', '#/staff');
+    else if (/^bigbook-/.test(id)) add('How Conference-approved literature is made', '#/learn/conference_approved_literature');
     else if (/final-report|^fcr-\d+/.test(id)) add('Final Reports', FCR.Y(y) ? `#/reports/${y}` : '#/reports');
     else if (/panel-takes-office|election-assemblies|election-results|p7\d-elections|p8\d-elections/.test(id)) { add('Delegates', '#/delegates/next'); add('Panels and rotation', '#/learn/panels'); }
     else if (/swrda|swraasa|sw-forum|sw-rf|regional-forums|-rf-/.test(id)) add('Regional Forums by year', '#/reports');
@@ -443,7 +467,11 @@
     const [d1, d2] = dateCol(o), id = domId((prefix || '') + o.key), sc = scopeLabel(o), cls = cdClass(o, t);
     const keys = [o.key].concat((o.more || []).map((x) => x.key)).join(' ');
     const links = appLinks(o), inApp = /^#/.test(o.url || '');
-    const src = esc(o.source) + (o.url && !(inApp && links.length) ? ` · <a href="${esc(o.url)}"${/^https?:/.test(o.url) ? ' target="_blank" rel="noopener"' : ''}>${/^https?:/.test(o.url) ? 'source link ↗' : 'open in the app'}</a>` : '');
+    // GSO's proposal form (an event naming pai.json submit_form): linked by name while it is open, and left out once its
+    // deadline has passed (the next form comes from the area delegate)
+    const fm = o.form && FCR.paiForm ? FCR.paiForm(t) : null, formShut = !!(o.form && (!fm || fm.state !== 'open'));
+    const src = esc(o.source) + (o.url && !formShut && !(inApp && links.length) ? ` · <a href="${esc(o.url)}"${/^https?:/.test(o.url) ? ` target="_blank" rel="noopener${o.form ? ' noreferrer' : ''}"` : ''}>${/^https?:/.test(o.url) ? `${esc(o.urlLabel || 'source link')} ↗` : 'open in the app'}</a>` : '')
+      + (o.form && fm && fm.state === 'closed' ? ` · <span class="muted">the form’s deadline has passed; ask your area delegate for the next one</span>` : '');
     return `<li class="cal-item${cls === 'past' ? ' past' : ''}${cls.startsWith('now') ? ' is-now' : ''}${cls === 'now win' ? ' is-win' : ''}" id="${id}" data-key="${esc(o.key)}" data-keys="${esc(keys)}">
       <div class="cal-date${o.approx ? ' approx' : ''}" aria-hidden="true">${o.approx ? '<span class="cal-about">about</span>' : ''}<span class="cal-d1">${esc(d1)}</span><span class="cal-d2">${esc(d2)}</span></div>
       <div class="cal-main">
@@ -550,7 +578,7 @@
       </section>
       <section class="cal-undated-wrap" aria-labelledby="cal-h-und"><h2 id="cal-h-und" class="section-title">No fixed date</h2>
         <div class="card"><ul class="cal-undated">${FCR.calendar.undated().filter((r) => inScope(r, st.scope) && (!st.cats.length || st.cats.includes(r.category))).map((r) =>
-          `<li><strong>${esc(r.title)}</strong> <span class="muted">· ${esc(r.rule.when)}</span><br><span class="small">${esc(r.why)}</span> <span class="small muted">(${esc(r.source)})</span></li>`).join('') || '<li class="muted">None for these filters.</li>'}</ul></div></section>
+          `<li><strong>${esc(r.title)}</strong> <span class="muted">· ${esc(r.rule.when)}</span><br><span class="small">${esc(r.why)}${r.what_to_do ? ` <strong>What to do:</strong> ${esc(r.what_to_do)}` : ''}</span> <span class="small muted">(${esc(r.source)}${r.url ? ` · <a href="${esc(r.url)}"${/^https?:/.test(r.url) ? ' target="_blank" rel="noopener"' : ''}>${/^https?:/.test(r.url) ? 'source link ↗' : 'open in the app'}</a>` : ''})</span></li>`).join('') || '<li class="muted">None for these filters.</li>'}</ul></div></section>
       <p class="small muted cal-foot">Calendar data as of ${esc(CAL.as_of ? (FCR.ui && FCR.ui.fmtDate ? FCR.ui.fmtDate(CAL.as_of, 'short') : CAL.as_of) : '—')}. Board weekends follow the bylaw rule (the fifth Monday after a quarter closes, Service Manual p.140) until aa.org lists them; aa.org’s 2028 dates run a week later than the rule, so projected weekends are marked <em>about</em>.${pktShort ? ` In “${esc(pktShort)} p. N”, N is a PDF page of the packet of board and committee reports sent to Conference members.` : ''}</p></div>`;
     const root = el.firstElementChild;   // listeners live on this wrapper, so re-renders never stack handlers on <main>
 

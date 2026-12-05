@@ -1,6 +1,8 @@
 /* Learn view: the service structure as an explorable tree (from The A.A. Service Manual 2026–2028 plus the Final Reports),
    the rules that drive rotation with page-cited quotes, and an A–Z glossary. Routes: #/learn, #/learn/<node>,
-   #/learn/rules, #/learn/glossary, #/learn/glossary/<term>. */
+   #/learn/rules, #/learn/glossary, #/learn/glossary/<term>. A node's app_links name app pages (LINKS: "See it in …"; DYN:
+   'conf_agenda', the Conference agenda page, only from the day GSO sent that list) or,
+   for 'pai_form', GSO's online proposal form for the next Conference (EXT: a new tab, only while FCR.paiForm() is open). */
 (function () {
   'use strict';
   const FCR = window.FCR;
@@ -18,6 +20,22 @@
     actions: ['Advisory Actions', '#/actions'], weekends: ['Board Weekends', '#/weekends'],
     // the Conference the agenda-item data is for (pai.json source.ordinal): "Proposed agenda items (77th Conference)"
     agenda: [`Proposed agenda items${((FCR.RAW && FCR.RAW.pai) || {}).source ? ` (${FCR.ordinal(FCR.RAW.pai.source.ordinal)} Conference)` : ''}`, '#/agenda'],
+  };
+  // app pages offered only on some days, each [label, href] or null on the day viewed: the next Conference's agenda by
+  // committee (pai.json conference_agenda, via view-pai.js FCR.confAgenda, read when a node is shown), from the day GSO
+  // sent the list (FCR.confAgenda.on)
+  const DYN = {
+    conf_agenda: () => (FCR.confAgenda && FCR.confAgenda.on() ? [`the ${FCR.confAgenda.name()}`, FCR.confAgenda.href()] : null),
+  };
+  // app_links that leave the app (a new tab), each [label, url, tip] or null when not offered on the day viewed: GSO's online
+  // proposal form for the next Conference (pai.json submit_form), while FCR.paiForm() says it is open
+  const EXT = {
+    pai_form: () => {
+      const f = FCR.paiForm ? FCR.paiForm() : null;
+      if (!f || f.state !== 'open') return null;
+      const due = `${UI && UI.fmtDate ? UI.fmtDate(f.deadline, 'short') : f.deadline}${f.time ? ', ' + f.time : ''}${f.expected ? ' (expected)' : ''}`;
+      return [`Submit a proposed agenda item for the ${FCR.ordinal(f.conference)} Conference (${f.year})`, f.url, `GSO’s online form, due ${due}. aa.org suggests asking your area delegate for it.`];
+    },
   };
   const TOPIC = {
     committee_assignment: 'How new delegates get their committee', secondary_committees: 'Secondary committees (Archives, IC/RF)',
@@ -193,7 +211,8 @@
     if (!n) return UI.empty('Pick a part of the structure in the tree.');
     const crumbs = pathTo(n.id).map((p) => `<a href="#/learn/${p.id}">${esc(p.title)}</a>`).join(' › ');
     const ch = kids[n.id] || [];
-    const links = (n.app_links || []).filter((k) => LINKS[k]);
+    const links = (n.app_links || []).map((k) => LINKS[k] || (DYN[k] ? DYN[k]() : null)).filter(Boolean);
+    const ext = (n.app_links || []).map((k) => (EXT[k] ? EXT[k]() : null)).filter(Boolean);
     const nq = quizCount(n.id);
     const decks = DECKS.filter((d) => d[2](n.id));
     const see = (n.see_also || []).filter((s) => byId[s.node]);
@@ -204,7 +223,7 @@
       <dl class="kv">${n.chosen_by ? `<dt>Chosen by</dt><dd>${esc(n.chosen_by)}</dd>` : ''}${n.term ? `<dt>Term</dt><dd>${esc(n.term)}</dd>` : ''}${n.how_many ? `<dt>How many</dt><dd>${esc(n.how_many)}</dd>` : ''}</dl>
       ${list('Qualifications', n.qualifications)}${list('Duties', n.duties)}${specialHtml(n)}${TIMELINES[n.timeline] ? TIMELINES[n.timeline]() : ''}${list('Good to know', n.facts)}
       ${(n.quotes || []).length ? `<h4>${n.quotes.some((q) => q.source) ? 'In their words' : 'From the Service Manual'}</h4>${n.quotes.map((q) => `<blockquote class="small l-quote">“${esc(q.text)}”<span class="muted"> — ${cite(q)}</span></blockquote>`).join('')}` : ''}
-      ${links.length || nq || decks.length ? `<div class="flex l-actions">${nq ? `<a class="chip accent" href="#/quiz/node/${n.id}">Quiz me on this · ${nq} question${nq === 1 ? '' : 's'}</a>` : ''}${decks.map((d) => `<a class="chip accent" href="#/quiz/${d[0]}">Quiz: ${esc(d[1])} →</a>`).join('')}${links.map((k) => `<a class="chip" href="${LINKS[k][1]}">See it in ${LINKS[k][0]} →</a>`).join('')}</div>` : ''}
+      ${links.length || ext.length || nq || decks.length ? `<div class="flex l-actions">${nq ? `<a class="chip accent" href="#/quiz/node/${n.id}">Quiz me on this · ${nq} question${nq === 1 ? '' : 's'}</a>` : ''}${decks.map((d) => `<a class="chip accent" href="#/quiz/${d[0]}">Quiz: ${esc(d[1])} →</a>`).join('')}${links.map(([l, h]) => `<a class="chip" href="${h}">See it in ${esc(l)} →</a>`).join('')}${ext.map(([l, h, tip]) => `<a class="chip accent" href="${esc(h)}" target="_blank" rel="noopener noreferrer" data-tip="${esc(tip)}">${esc(l)} ↗</a>`).join('')}</div>` : ''}
       ${ch.length ? `<h4 class="l-inside">Inside ${esc(n.title)}</h4><div class="flex">${ch.map((c) => `<a class="chip" href="#/learn/${c.id}">${esc(c.title)}</a>`).join('')}</div>` : ''}`;
   }
 

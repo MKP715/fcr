@@ -20,7 +20,8 @@
    after the Conference, or the one under way on the day viewed; a note when a newer board weekend has met whose reports are not loaded, or when the grid the
    counts come from is later than the day viewed; the minutes' status, past tense once the next quarterly meeting has
    approved them); at a glance (stat tiles; the recommendation tile counts only votes of reports that met during the
-   weekend); what it means for the next Conference (agenda topics by Conference committee, still open, coming up: past
+   weekend); what it means for the next Conference (agenda topics by the committee the weekend's reports routed them to,
+   with a link to the Conference agenda page once GSO had sent that list by the day viewed (FCR.confAgenda.on), still open, coming up: past
    dates marked done; past tense and a pointer to the Conference's outcome once it has met); board and committee reports (a card per
    report, grouped Boards / Trustees' committees / Sessions & other: name, kind, date and summary always shown, the rest
    in a <details> that print opens); numbers worth knowing; reading these reports; source with the packet's slips.
@@ -223,7 +224,7 @@
     if (s) {
       // the forwarded proposals make s.items + s.general entries; the trustees' committees' own added items hold none
       const fromProps = s.items.length + s.general.length;
-      tiles.push(`<div class="card stat wk-kpi-pai"><span class="v">${num(s.fwd)} of ${num(s.total)}</span><span class="l"><a href="#/agenda/forwarded">forwarded to the ${esc(nth(m.pai_cycle))} Conference</a> (${pct(s.fwd, s.total)}%) as ${plural(fromProps, 'agenda entry', 'agenda entries')}${s.added.length ? ` (${num(s.entries)} in all with the ${num(s.added.length)} the trustees’ committees added)` : ''} · <a href="#/agenda/status/no">${num(s.no)} no action</a> · <a href="#/agenda/status/under">${num(s.under)} still open</a>${s.openTxt ? ` (${esc(s.openTxt)})` : ''}${s.out ? ` · <a href="#/agenda/status/out">${num(s.out)} withdrawn, superseded or removed</a> before the weekend` : ''} · grid of ${esc(fmtD(s.asOf))}</span></div>`);
+      tiles.push(`<div class="card stat wk-kpi-pai"><span class="v">${num(s.fwd)} of ${num(s.total)}</span><span class="l"><a href="#/agenda/forwarded">forwarded to the ${esc(nth(m.pai_cycle))} Conference</a> (${pct(s.fwd, s.total)}%) as ${plural(fromProps, 'agenda entry', 'agenda entries')}${s.added.length ? ` (${num(s.entries)} in all with the ${num(s.added.length)} that are not proposals)` : ''} · <a href="#/agenda/status/no">${num(s.no)} no action</a> · <a href="#/agenda/status/under">${num(s.under)} still open</a>${s.openTxt ? ` (${esc(s.openTxt)})` : ''}${s.out ? ` · <a href="#/agenda/status/out">${num(s.out)} withdrawn, superseded or removed</a> before the weekend` : ''} · grid of ${esc(fmtD(s.asOf))}</span></div>`);
     }
     // only the votes taken at this weekend: a report met during it (the attached June–July AAWS highlights have no date
     // and their approvals are months older; they stay on their own card)
@@ -246,17 +247,22 @@
   }
 
   // ---------- what it means for the next Conference ----------
-  function topicLi(x) {
+  /** An agenda entry. t: the day viewed; once GSO had sent the Conference agenda by then (FCR.confAgenda.on), an entry
+      with no proposal that the agenda lists as ongoing work (the P-13 revision) is labelled as such, not as the trustees'
+      own item. */
+  function topicLi(x, t) {
     const keys = x.keys || [];
     const copies = keys.filter((k) => itemBy[k] && itemBy[k].same_as && keys.includes(itemBy[k].same_as)).length;
-    const kind = x.kind === 'added' ? 'added by the trustees’ committee'
+    const CAG = FCR.confAgenda && FCR.confAgenda.on(t) ? FCR.confAgenda : null;
+    const ongoing = !!(CAG && CAG.byTopic && (CAG.byTopic(x.id) || { l: {} }).l.kind === 'ongoing');
+    const kind = x.kind === 'added' ? (ongoing ? 'ongoing work from an earlier Conference' : 'added by the trustees’ committee')
       : x.kind === 'general_topic' ? `${keys.length} proposals in one topic${copies ? `, ${copies === 1 ? '1 of them an exact copy' : `${num(copies)} of them exact copies`}` : ''}`
         : `${plural(keys.length - copies, 'proposal')}${copies ? ` + ${plural(copies, 'exact copy', 'exact copies')}` : ''}`;
     const cls = x.kind === 'general_topic' ? ' gen' : x.kind === 'added' ? ' add' : '';
     return `<li><a class="wk-tt" href="#/agenda/topic/${encodeURIComponent(x.id)}" data-tip="${esc(x.summary || x.title)}">${esc(x.title)}</a>
       <span class="wk-tmeta small"><span class="wk-kind${cls}">${esc(kind)}</span> <span class="muted">${esc(bodyName(x.by))}</span></span></li>`;
   }
-  function topicsHTML(cy) {
+  function topicsHTML(cy, t) {
     const order = (c) => { const i = (FCR.PRIMARY_ORDER || []).indexOf(c); return c ? (i >= 0 ? i : 50) : 99; };
     const groups = [];
     TOPICS.filter((x) => x.kind !== 'reference').forEach((x) => {
@@ -272,7 +278,7 @@
       const prov = g.list.some((x) => x.to_provisional);
       const head = cc ? `<a href="#/committees/${yr}/${esc(g.c)}">Conference Committee on ${esc(cc.name)}</a>` : 'Committee not named in this weekend’s reports';
       return `<div class="wk-cgroup"><h4 class="wk-cgh">${head}${prov ? ` <span class="wk-prov" tabindex="0" data-tip="The trustees’ committee named this Conference committee only for possible routing, leaving the choice of committee to the final agenda.">provisional routing</span>` : ''}</h4>
-        <ul class="wk-topics">${g.list.map(topicLi).join('')}</ul></div>`;
+        <ul class="wk-topics">${g.list.map((x) => topicLi(x, t)).join('')}</ul></div>`;
     }).join('');
   }
   /** Still open (pai open_meetings that hold proposals), soonest first; an undated entry last. `over`: the Conference has
@@ -322,16 +328,17 @@
       const fromProps = s.items.length + s.general.length;   // the entries the forwarded proposals make
       agenda = `<h3 class="wk-h3">On the agenda</h3>
         <p class="wk-lead">By GSO’s status grid of ${esc(fmtD(s.asOf))}${t < s.asOf ? ' (published after the day you are viewing)' : ''}, <strong>${num(s.fwd)} of the ${num(s.total)} proposals (${pct(s.fwd, s.total)}%)</strong> ${over ? 'went on' : 'go on'} to the ${esc(nth(m.pai_cycle))} Conference${confDates ? ` (${esc(confDates)})` : ''} as <strong>${plural(fromProps, 'agenda entry', 'agenda entries')}</strong>:
-          ${plural(s.items.length, 'single item')}${dupe > 0 ? ` (${num(s.itemProps)} proposals; identical ones count once)` : ''} and ${plural(s.general.length, 'general topic')} holding ${num(s.genProps)} proposals.${s.added.length ? ` The trustees’ committees added ${plural(s.added.length, 'item')} of their own, ${num(s.entries)} entries in all.` : ''}
+          ${plural(s.items.length, 'single item')}${dupe > 0 ? ` (${num(s.itemProps)} proposals; identical ones count once)` : ''} and ${plural(s.general.length, 'general topic')} holding ${num(s.genProps)} proposals.${s.added.length ? ` ${plural(s.added.length, 'more entry', 'more entries')} hold no proposal (an item a trustees’ committee put on itself, or ongoing work an earlier Conference asked for), ${num(s.entries)} entries in all.` : ''}
           <a href="#/agenda/status/no">${num(s.no)} got no action</a> and <a href="#/agenda/status/under">${num(s.under)} ${over ? 'were' : 'are'} still open</a>${s.out ? `; the other ${num(s.out)} had been <a href="#/agenda/status/out">withdrawn, superseded or removed</a> before the weekend` : ''}.</p>
-        ${topicsHTML(cy)}
+        ${topicsHTML(cy, t)}
         ${ref.map((x) => {
           // as Agenda Items does: the summary links most related proposals already, so only the others are listed again
           const rel = (x.related || []).filter((k) => !new RegExp(`#${k}\\b`).test(x.summary || ''));
           const also = (x.also || []).length ? `; also ${x.also.length > 1 ? 'pp.' : 'p.'} ${x.also.map(esc).join(', ')}` : '';
           return `<p class="wk-ref small"><strong>${esc(x.title)}.</strong> ${linkNums(x.summary)}${stopAfter(x.summary)}${rel.length ? ` Related proposals: <span class="wk-nums">${rel.map(itemLink).join(' ')}</span>.` : ''} <span class="wk-pg">${esc(x.cite || '')}${also}</span></p>`;
         }).join('')}
-        <p class="small"><a href="#/agenda/forwarded">Every forwarded proposal on Agenda Items →</a></p>`;
+        <p class="small"><a href="#/agenda/forwarded">Every forwarded proposal on Agenda Items →</a>${FCR.confAgenda && FCR.confAgenda.on(t) && FCR.confAgenda.data.year === cy
+          ? ` · <a href="${FCR.confAgenda.href()}">Line by line on the ${esc(FCR.confAgenda.name(true))} →</a>` : ''}</p>`;
     }
     const openN = s ? s.under : 0;
     // proposals held over from an earlier cycle that the list also shows (they wait for the Conference, not a trustees' body)

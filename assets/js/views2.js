@@ -1,4 +1,8 @@
-/* Views part 2: Conference committees, rotation grid; plus the page-wide scroller helper (sticky offsets, edge fades). */
+/* Views part 2: Conference committees, rotation grid; plus the page-wide scroller helper (sticky offsets, edge fades).
+   Committees: on the year of the loaded Conference agenda (pai.json conference_agenda, via FCR.confAgenda) and the year
+   before, each card links "On the 77th Conference agenda" (#/agenda/conference/<ID>); the card a #/committees/<year>/<ID>
+   link opens also lists that committee's lines (styles: pai.css .pai-cc); none of it on a day viewed before GSO sent the
+   list (FCR.confAgenda.on). */
 (function () {
   'use strict';
   const FCR = window.FCR;
@@ -195,6 +199,18 @@
     };
     const who = (p) => (p && p.name ? `${UI.personLink(p.name)}${p.area != null ? ` <span class="muted">A${esc(p.area)}</span>` : ''}` : '<span class="muted">—</span>');
     const roleRank = (m) => (m.role === 'chair' ? 0 : m.role === 'alt_chair' ? 1 : 2);
+    // the next Conference's agenda (pai.json conference_agenda, via view-pai.js FCR.confAgenda): on the year it is for and
+    // the year before, every card links its committee's lines; the card a #/committees/<year>/<ID> link opens lists them
+    // (only once GSO had sent the list by the day viewed: FCR.confAgenda.on, so ?today= works)
+    const CAG = FCR.confAgenda && FCR.confAgenda.on() && year >= FCR.confAgenda.data.year - 1 && year <= FCR.confAgenda.data.year ? FCR.confAgenda : null;
+    const agendaHTML = (id, open) => {
+      const ls = CAG && id !== 'OTHER' ? CAG.committee(id) : [];
+      if (!ls.length) return '';
+      const nNew = ls.filter((x) => x.l.kind === 'new').length;
+      const head = `<a href="${CAG.href(id)}">On the ${esc(CAG.ordinal)} Conference agenda</a> <span class="muted">(${esc(CAG.stage)}, as of ${esc(CAG.asOf())}): ${ls.length} line${ls.length === 1 ? '' : 's'}${nNew ? `, ${nNew} new proposal${nNew === 1 ? '' : 's'}` : ''}</span>`;
+      if (!open) return `<div class="c-meta small pai-cc">${head}</div>`;
+      return `<div class="c-meta small pai-cc">${head}<ol class="pai-cc-list">${ls.map((x) => `<li><span class="pai-cc-lt" aria-hidden="true">${esc(x.l.letter)}</span><span><a href="${CAG.href(id, x.l.letter)}"><span class="pai-sr">${esc(x.l.letter)}. </span>${esc(x.l.title)}</a><span class="pai-cc-k" tabindex="0" data-tip="${esc(CAG.kindTip[x.l.kind] || '')}">${esc(CAG.kind[x.l.kind] || x.l.kind)}</span></span></li>`).join('')}</ol></div>`;
+    };
     const memberLi = (m) => `<li class="c-m${m.area === mine ? ' c-mine' : ''}"><span class="c-who">${UI.personLink(m.name)}${UI.roleBadge(m.role) ? ' ' + UI.roleBadge(m.role) : ''}</span>${m.area != null ? areaTag(m.area) : ''}</li>`;
 
     const card = (c) => {
@@ -240,6 +256,7 @@
         ${nc ? `<div class="c-next small"><span class="muted">${year + 1} chair</span> ${who(nc.chair)} <span class="muted">· alt.</span> ${who(nc.alternate)}</div>` : ''}
         ${proj}
         ${c.secretary ? `<div class="c-meta small">GSO Staff secretary: ${FCR.secretaries(c).map((x) => UI.personLink(x.name) + (x.label ? ` <span class="muted">(${esc(x.label)})</span>` : '')).join(', ')}</div>` : ''}
+        ${agendaHTML(id, focus === id)}
         ${id !== 'OTHER' && ((FCR.RAW.advisoryActions || {}).sections || []).some((s) => s.committee === id) ? `<div class="c-meta small"><a href="#/actions/committee/${esc(id)}">Advisory Actions of this committee →</a></div>` : ''}
         ${id !== 'OTHER' ? `<div class="c-meta small muted">Trustees' counterpart: <a href="#/structure/${FCR.Y(year) ? year : FCR.latestYear}/pair/${esc(id)}">${meta.trustees ? esc(meta.trustees) : 'none'}</a></div>` : ''}
       </div>`;

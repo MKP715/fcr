@@ -368,3 +368,106 @@ button.pai-hrow:focus-visible { outline-offset: -2px; }
   .pai-dec { background: none; border: 1px solid var(--grid); }
   .pai-printnote { display: block; }
 }
+
+/* ---------- the Conference agenda (#/agenda/conference: confPage) and its links on the Agenda Items page ----------
+   One card per Conference committee (I-XIII), its lines in a list (two columns on wide screens): a letter disc, the title,
+   a kind badge (standing: neutral outline; from <year>: accent outline; new proposal: accent wash; added by the trustees:
+   dashed), why, a note and the links. Kinds are always named in text, never by colour alone. */
+.pai-ca-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 8px 0 6px; }
+.pai-ca-cta .btn { padding: 6px 14px; }
+.pai-ca-cta .btn:hover { color: #fff; }
+.pai-fwd-lede + .pai-ca-cta { margin: 6px 0 4px; }
+.pai-tp-ca { margin: 0 0 6px; color: var(--ink-2); }
+.pai-ca-nav, .pai-ca-filter { margin: 4px 0 10px; align-items: center; gap: 6px; }
+.pai-ca-cn { font-variant-numeric: tabular-nums; color: var(--muted); }
+.chip.accent .pai-ca-cn { color: var(--ink-2); }
+.pai-page button.pai-ca-f[aria-pressed="true"] { background: var(--accent-wash); border-color: transparent; color: var(--ink); font-weight: 600; }
+.pai-ca { display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
+.pai-page .pai-ca > .card + .card { margin-top: 0; }
+.pai-ca-c { scroll-margin-top: calc(var(--stick-top, 100px) + 12px); }
+.pai-ca-c.pai-hit { box-shadow: 0 0 0 2px var(--accent); }
+.pai-ca-c.pai-ca-empty .pai-ca-list { display: none; }
+.pai-ca-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.pai-page .pai-ca-head h2 { margin: 0; font-size: 1.15rem; }
+.pai-ca-rn { display: inline-block; min-width: 2.2em; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pai-ca-cl { margin: 2px 0 6px; color: var(--ink-2); }
+.pai-ca-none { margin: 4px 0 0; }
+.pai-ca-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(480px, 100%), 1fr)); gap: 0 24px; }
+.pai-ca-li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 10px; min-width: 0; padding: 10px 0; border-top: 1px solid var(--grid);
+  overflow-wrap: break-word; scroll-margin-top: calc(var(--stick-top, 100px) + 12px); }
+.pai-ca-li[hidden] { display: none; }
+.pai-ca-li.pai-hit { margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 6px; background: color-mix(in srgb, var(--accent-wash) 40%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.pai-ca-lt { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-top: 1px; border-radius: 50%;
+  background: var(--surface-2); border: 1px solid var(--grid); color: var(--ink-2); font-weight: 700; font-size: .9rem; }
+.pai-ca-new .pai-ca-lt { background: var(--accent-fill); border-color: transparent; color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pai-ca-b { min-width: 0; }
+.pai-page h3.pai-ca-t { margin: 3px 0 3px; font-size: .98rem; line-height: 1.35; }
+.pai-ca-meta { margin: 0 0 4px; line-height: 1.5; color: var(--ink-2); }
+.pai-page .badge.pai-ca-kind { margin-right: 4px; background: transparent; border: 1px solid var(--control); color: var(--ink-2); cursor: help; }
+.pai-page .pai-ca-ongoing .badge.pai-ca-kind { border-color: currentColor; color: var(--accent-ink); }
+.pai-page .pai-ca-new .badge.pai-ca-kind { background: var(--accent-wash); border-color: transparent; color: var(--ink); }
+.pai-page .pai-ca-added .badge.pai-ca-kind { border-style: dashed; }
+.pai-ca-note { margin: 0 0 4px; }
+.pai-ca-links { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.pai-ca-lk { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 6px; }
+.pai-ca-lk > .muted:first-child { min-width: 7.5em; }
+.pai-ca-lk .chip { font-size: .76rem; }
+.pai-page details.pai-ca-more { display: inline; margin: 0; padding: 0; border: 0; background: none; }
+.pai-ca-more > summary { display: inline; cursor: pointer; color: var(--accent-ink); font-weight: 600; }
+.pai-ca-more[open] > summary { display: block; margin-bottom: 2px; }
+.pai-ca-src { margin: 4px 0 0; }
+.pai-ca-miss { margin: 0; padding-left: 20px; }
+.pai-ca-miss li { max-width: 110ch; }
+.pai-ca-miss li + li { margin-top: 6px; }
+.pai-ca-page .pai-open { margin-top: 4px; }
+/* the agenda lines on the Committees page (views2.js) and under a follow-up on the Advisory Actions page (view-actions.js) */
+.pai-cc { margin-top: 8px; }
+.pai-cc-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.pai-cc-list li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr); gap: 0 6px; padding: 3px 0; border-top: 1px solid var(--grid); }
+.pai-cc-list li:first-child { border-top: 0; }
+.pai-cc-lt { font-weight: 700; color: var(--ink-2); text-align: center; }
+.pai-cc-k { margin-left: 4px; font-size: .74rem; color: var(--muted); white-space: nowrap; }
+.pai-cc-on a { font-weight: 600; }
+@media (max-width: 640px) {
+  .pai-ca-li { grid-template-columns: 26px minmax(0, 1fr); gap: 0 8px; }
+  .pai-ca-lt { width: 26px; height: 26px; font-size: .84rem; }
+  .pai-ca-lk > .muted:first-child { min-width: 0; flex-basis: 100%; }
+  .pai-ca-head .small { flex-basis: 100%; }
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .pai-ca-lk a:not(.chip), .pai-tp-ca a, .pai-ca-cl a, .pai-cc a { display: inline-flex; align-items: center; min-height: 32px; }
+  .pai-ca-more > summary { display: inline-flex; align-items: center; min-height: 32px; }
+}
+@media print {
+  .pai-ca-nav, .pai-ca-filter, .pai-ca-cta { display: none !important; }
+  .pai-ca-li[hidden] { display: grid !important; }   /* a filter never hides lines on paper */
+  .pai-ca-c.pai-ca-empty .pai-ca-list { display: grid; }
+  .pai-ca-none { display: none !important; }
+  .pai-ca-c { break-inside: auto; }
+  .pai-ca-li { break-inside: avoid; }
+  .pai-ca-head { break-after: avoid; }
+  .pai-ca-li.pai-hit, .pai-ca-c.pai-hit { background: none; box-shadow: none; }
+}
+
+/* ---------- the call to action for the next Conference's proposals (#pai-submit: GSO's online form, pai.json submit_form)
+   A card at the top of #/agenda with an accent edge, the button on the right (below on phones); its one-line twin in "How
+   a proposal travels" (.pai-submit-inline). Once the deadline has passed the card is a plain note (.closed, no link). */
+.pai-page .pai-submit { margin: 4px 0 14px; border-left: 4px solid var(--accent); scroll-margin-top: calc(var(--stick-top, 100px) + 12px); }
+.pai-page .pai-submit.closed { border-left-color: var(--control); }
+.pai-submit-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.pai-page h2.pai-submit-h { margin: 0 0 2px; font-size: 1.1rem; }
+.pai-submit-dl { margin: 0; color: var(--ink-2); }
+.pai-submit .btn.pai-submit-btn { padding: 8px 16px; white-space: nowrap; }
+.pai-submit .btn.primary.pai-submit-btn:hover { color: #fff; }
+.pai-submit-tip { margin: 8px 0 0; }
+.pai-submit-note { margin: 4px 0 0; }
+.pai-page .badge.pai-submit-exp { background: transparent; border: 1px dashed var(--control); color: var(--ink-2); cursor: help; }
+.pai-submit-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 4px 0 12px; }
+.pai-submit-inline .btn { padding: 6px 14px; }
+@media (max-width: 640px) {
+  .pai-submit-top > div { flex-basis: 100%; }
+  .pai-submit .btn.pai-submit-btn { width: 100%; justify-content: center; text-align: center; white-space: normal; }
+}
+@media print {
+  .pai-submit .btn.pai-submit-btn, .pai-submit-inline .btn { border: 0; padding: 0; background: none; color: var(--ink); }
+}

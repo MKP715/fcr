@@ -4,8 +4,9 @@
    FCR.predict.odds), drawStatus(P), electStatus(e), empty(msg), table(el, cols, rows, opts), hideTip, isPhone(), delegateRows(view),
    predictPanelFor(n), neighborInfo(n, P), myArea(box, onChange), latestBoardWeekend() / boardWeekendsSince(iso) (board_meetings.json
    and the calendar's board weekends, date-aware), paiStanding() (the latest pai.json status-grid counts on or before today).
-   Today shows the proposed-agenda line from paiStanding() and, until the next Conference, a "Latest board weekend" line
-   (#/weekends/<id>). Page styles: assets/css/pages.css (class prefix pg-). */
+   Today shows the proposed-agenda line from paiStanding() (with links to the Conference agenda page once GSO has sent it,
+   and to GSO's proposal form for the next cycle while FCR.paiForm() is open; when the line is not shown, the form gets a
+   line of its own) and, until the next Conference, a "Latest board weekend" line (#/weekends/<id>). Page styles: assets/css/pages.css (class prefix pg-). */
 (function () {
   'use strict';
   const FCR = window.FCR;
@@ -336,8 +337,8 @@
       date counts from the end of that month): {as_of, total, fwd, no, open, out, entries, added, decided, latest, ordinal,
       year} or null. out = proposals withdrawn, superseded or removed (counts.out), so fwd + no + open + out = total.
       entries = the agenda entries the forwarded proposals make in the latest grid (agenda_topics of kind item or
-      general_topic), else null; added = the entries the trustees' committees added themselves (kind added; they hold no
-      proposal), else 0. */
+      general_topic), else null; added = the entries that hold no proposal (kind added: items a trustees' committee put on
+      itself, and ongoing work an earlier Conference asked for, such as the P-13 revision), else 0. */
   UI.paiStanding = function () {
     const P = (FCR.RAW && FCR.RAW.pai) || {}, src = P.source || {}, t = isoToday();
     const on = (s) => (/^\d{4}-\d{2}$/.test(s || '') ? s + '-31' : s || '');
@@ -392,9 +393,18 @@
     const omMet = paiOn && ((FCR.RAW.pai || {}).open_meetings || []).some((o) => (o.keys || []).length && o.date && endOf(o.date) > endOf(pst.as_of) && endOf(o.date) < isoToday());
     const paiStale = paiOn && (omMet || UI.boardWeekendsSince(endOf(pst.as_of)).length > 0);
     const paiGrid = paiOn ? `GSO’s ${esc(UI.fmtDate(pst.as_of, 'short'))} grid` : '';
+    // (the 'added' entries hold no proposal: items a trustees' committee put on itself, and ongoing work an earlier
+    // Conference asked for, such as the P-13 revision)
     const paiLine = !paiOn ? '' : pst.decided
-      ? `${paiStale ? `In ${paiGrid}: ` : ''}${pst.fwd} of ${pst.total} proposals forwarded to the ${ord(pst.ordinal)} Conference${pst.entries ? ` (${pst.entries} agenda entries${pst.added ? `, plus ${pst.added} the trustees’ committees added` : ''})` : ''}, ${pst.open} still open`
+      ? `${paiStale ? `In ${paiGrid}: ` : ''}${pst.fwd} of ${pst.total} proposals forwarded to the ${ord(pst.ordinal)} Conference${pst.entries ? ` (${pst.entries} agenda entries${pst.added ? `, plus ${pst.added} that are not proposals` : ''})` : ''}, ${pst.open} still open`
       : paiStale ? `${pst.open} proposed agenda items were under review in ${paiGrid}` : `${pst.open} proposed agenda items under review`;
+    // the Conference agenda by committee (pai.json conference_agenda), once GSO has sent it, for this Conference
+    const caT = (FCR.RAW.pai || {}).conference_agenda;
+    const caOn = paiOn && !!caT && caT.year === conf.year && !!caT.issued && caT.issued <= isoToday() && (caT.committees || []).length > 0;
+    // GSO's proposal form for the next cycle (pai.json submit_form), while it is open: straight to the form, in a new tab
+    const pf = FCR.paiForm ? FCR.paiForm(isoToday()) : null;
+    const pfDue = pf ? `${UI.fmtDate(pf.deadline, 'short')}${pf.time ? ', ' + pf.time : ''}${pf.expected ? ' (expected)' : ''}` : '';
+    const pfLink = pf && pf.state === 'open' ? `<a href="${esc(pf.url)}" target="_blank" rel="noopener noreferrer" data-tip="${esc(`GSO’s online form for the ${ord(pf.conference)} Conference (${pf.year}); due ${pfDue}. aa.org suggests asking your area delegate for it.`)}">Submit&nbsp;a&nbsp;PAI for&nbsp;${pf.year}&nbsp;↗</a>` : '';
     // the latest board weekend (board_meetings.json), from its end until the next Conference opens
     const bw = UI.latestBoardWeekend();
     const bwOn = !!bw && !cyc.inSession && now < conf.startDate && toDate(bw.end) > lastC.endDate;
@@ -405,7 +415,8 @@
         ${conf.venue ? `<div class="pg-conf-venue ink2">${esc(conf.venue)}</div>` : ''}
         ${conf.theme ? `<div class="pg-conf-theme">Theme: <em>“${esc(conf.theme)}”</em></div>` : `<div class="pg-conf-theme muted small">${FCR.conference(conf.year - 1).over && !FCR.Y(conf.year - 1) ? `Theme chosen at the ${ord(conf.ordinal - 1)} Conference; it appears with the ${conf.year - 1} Final Report.` : `Theme: chosen at the ${ord(conf.ordinal - 1)} Conference.`}</div>`}
         ${dc ? `<div class="small ink2">Delegate chair: ${UI.personLink(dc.name)} · ${UI.areaShort(dc.area)}</div>` : ''}
-        ${paiOn ? `<div class="small pg-conf-pai">${paiLine} · <a href="#/agenda">Agenda&nbsp;Items&nbsp;→</a></div>` : ''}
+        ${paiOn ? `<div class="small pg-conf-pai">${paiLine} · <a href="#/agenda">Agenda&nbsp;Items&nbsp;→</a>${caOn ? ` · <a href="#/agenda/conference">${ord(caT.conference)}&nbsp;Conference&nbsp;agenda&nbsp;→</a>` : ''}${pfLink ? ` · ${pfLink}` : ''}</div>`
+          : pfLink ? `<div class="small pg-conf-pai">Proposed agenda items for the ${ord(pf.conference)} Conference are due ${esc(pfDue)}: ${pfLink} · <a href="#/agenda/submit">how&nbsp;to&nbsp;→</a></div>` : ''}
         ${bwOn ? `<div class="small pg-conf-bw">Latest board weekend${UI.boardWeekendsSince(bw.end).length ? ' in this app' : ''} <span class="ink2">(${esc(UI.fmtRange(bw.start, bw.end))})</span>: <a href="#/weekends/${encodeURIComponent(bw.id)}">what the boards and trustees’ committees reported&nbsp;→</a></div>` : ''}
         <div class="pg-conf-links small">${calKey ? `<a href="#/calendar/${encodeURIComponent(calKey)}">In the calendar →</a>` : '<a href="#/calendar">Calendar →</a>'} <a href="#/reports">Conference facts →</a></div>
         ${UI.conferenceGlance && (conf.workshop || conf.presentations) ? `<details class="pg-more"><summary>Workshop and presentation topics</summary>${UI.conferenceGlance(conf.year, { noTheme: true })}</details>` : ''}

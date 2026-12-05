@@ -244,7 +244,7 @@
       const facts = [];
       if (at.trustees_present) facts.push(`${at.trustees_present} of ${at.trustees_total || at.trustees_present} trustees present${at.guests ? '; ' + esc(at.guests) : '.'}${pg(at.page)}`);
       // past tense once that Conference has met: from the day after its closing day (conf.over is already true on that day)
-      if (ps && ps.decided && ps.latest && ps.ordinal === bw.pai_cycle) facts.push(`Proposed agenda items: <a href="#/agenda/forwarded">${ps.fwd} of ${ps.total} forwarded</a> to the ${FCR.ordinal(ps.ordinal)} Conference${ps.entries ? ` (${ps.entries} agenda entries${ps.added ? `, plus ${ps.added} the trustees’ committees added` : ''})` : ''}, ${ps.no} no action, ${(() => { const cf = FCR.conference(ps.year); return cf.end ? isoNow() > cf.end : cf.over; })() ? `${ps.open} were still open in GSO’s ${esc(fmtD(ps.as_of))} grid` : `<a href="#/agenda/status/under">${ps.open} still open</a> <span class="muted nowrap">(${esc(fmtD(ps.as_of))} grid)</span>`}${ps.out ? `; ${ps.out} more had been withdrawn, superseded or removed` : ''}.`);
+      if (ps && ps.decided && ps.latest && ps.ordinal === bw.pai_cycle) facts.push(`Proposed agenda items: <a href="#/agenda/forwarded">${ps.fwd} of ${ps.total} forwarded</a> to the ${FCR.ordinal(ps.ordinal)} Conference${ps.entries ? ` (${ps.entries} agenda entries${ps.added ? `, plus ${ps.added} that are not proposals` : ''})` : ''}, ${ps.no} no action, ${(() => { const cf = FCR.conference(ps.year); return cf.end ? isoNow() > cf.end : cf.over; })() ? `${ps.open} were still open in GSO’s ${esc(fmtD(ps.as_of))} grid` : `<a href="#/agenda/status/under">${ps.open} still open</a> <span class="muted nowrap">(${esc(fmtD(ps.as_of))} grid)</span>`}${ps.out ? `; ${ps.out} more had been withdrawn, superseded or removed` : ''}.`);
       // the corporate boards' own approvals, named as the Board Weekends page names them ("approved N more of their own")
       const others = [...new Set(recs.filter((x) => x.board !== 'GSB').map((x) => (x.board === 'GV' ? 'AA Grapevine' : x.board)))];
       const nOther = recs.length - nGsb, oName = others.length ? listAnd(others) + (others.length > 1 ? ' boards' : ' board') : 'other boards';
@@ -926,18 +926,29 @@
     return `<div class="rp-glance"><dl class="kv rp-kv">${kv.join('')}</dl>${hl ? `<h4>Headline decisions</h4><ul class="rp-hl">${hl}</ul>` : ''}${nx}</div>`;
   };
 
-  /** Reference documents (drive.json docs with a group), grouped: Service Manual & history, structure, GSR/DCM shelf, forms, newsletters. */
+  /** Reference documents (drive.json docs with a group), grouped: Service Manual & history, structure, GSR/DCM shelf, forms
+      (GSO's proposal form for the next Conference among them, date-gated by FCR.paiForm), newsletters, board weekends with
+      the status grids and the Conference agenda. */
   function refDocs(docs) {
+    // GSO's proposal form (a doc naming pai.json submit_form): linked while it is open; after its deadline a plain chip that
+    // says so (the next form comes from the area delegate); on a day viewed before the cycle it serves (?today=), left out
+    const fm = FCR.paiForm ? FCR.paiForm(isoNow()) : null;
+    const isForm = (d) => d.url_from === 'pai.submit_form';
     const gs = [];
-    docs.filter((d) => d.group && !d.main).forEach((d) => { let g = gs.find((x) => x.name === d.group); if (!g) gs.push((g = { name: d.group, list: [] })); g.list.push(d); });
+    docs.filter((d) => d.group && !d.main && !(isForm(d) && (!fm || fm.state === 'early'))).forEach((d) => { let g = gs.find((x) => x.name === d.group); if (!g) gs.push((g = { name: d.group, list: [] })); g.list.push(d); });
     if (!gs.length) return '';
     const n = gs.reduce((k, g) => k + g.list.length, 0);
-    const chip = (d) => `<a class="chip" href="${esc(d.url)}" target="_blank" rel="noopener"${d.why ? ` data-tip="${esc(d.why)}"` : ''}>${esc(d.title)}${/drive\.google\.com/.test(d.url) ? '' : ' ↗'}</a>`;
-    // a group the app also summarizes gets in-app links after its Drive chips (the board weekend packets and status grids)
-    const inApp = (g) => (/board weekend|status grid/i.test(g.name) ? [['Board Weekends', '#/weekends'], ['Agenda Items', '#/agenda']] : [])
+    const chip = (d) => (isForm(d) && fm.state === 'closed'
+      ? `<span class="chip" tabindex="0" data-tip="${esc(`The ${FCR.ordinal(fm.conference)} Conference’s cutoff (${fmtD(fm.deadline)}) has passed; ask your area delegate for the next form.`)}">${esc(d.title)}: closed</span>`
+      : `<a class="chip" href="${esc(d.url)}" target="_blank" rel="noopener${isForm(d) ? ' noreferrer' : ''}"${d.why ? ` data-tip="${esc(d.why)}"` : ''}>${esc(d.title)}${/drive\.google\.com/.test(d.url) ? '' : ' ↗'}</a>`);
+    // a group the app also summarizes gets in-app links after its Drive chips (the board weekend packets and status grids,
+    // and the Conference agenda once pai.json carries it: conference_agenda)
+    const ca = (FCR.RAW.pai || {}).conference_agenda;
+    const caLink = ca && ca.year && ca.issued && ca.issued <= isoNow() ? [[`${FCR.ordinal(ca.year - 1950)} Conference agenda by committee`, '#/agenda/conference']] : [];
+    const inApp = (g) => (/board weekend|status grid/i.test(g.name) ? [['Board Weekends', '#/weekends'], ['Agenda Items', '#/agenda']].concat(/agenda/i.test(g.name) ? caLink : []) : [])
       .map(([l, h]) => `<a class="chip accent" href="${h}">${esc(l)} in this app</a>`).join('');
     return `<details class="rp-refs"><summary>Reference documents (${n}): ${gs.map((g) => esc(g.name)).join(' · ')}</summary>
-      <p class="small muted">Links marked ↗ open aa.org or the Grapevine sites; the others are in your Drive (Google sign-in).</p>
+      <p class="small muted">Links marked ↗ open aa.org, GSO’s online forms or the Grapevine sites; the others are in your Drive (Google sign-in).</p>
       ${gs.map((g) => `<div class="rp-ref-g"><h3 class="small">${esc(g.name)}</h3><div class="flex rp-ref-chips">${g.list.map(chip).join('')}${inApp(g)}</div></div>`).join('')}</details>`;
   }
 
@@ -999,8 +1010,10 @@
     const RF = CONF.regional_forums || {}, IC = CONF.international_conventions || {}, WM = CONF.world_meetings || {};
     const fyears = [...new Set((RF.list || []).map((f) => f.year))].sort((a, b) => b - a);
     const fStatus = (f) => { const e = isoD(f.end || f.start); return f.status === 'scheduled' && e && daysTo(e) < 0 ? 'held' : f.status; };   // date-aware
+    // a forum's dates: its program days when GSO has printed them (program_start/end, e.g. Box 4-5-9), else the Final
+    // Report's (which may count the arrival day: the note says so); its hotel (venue) when known
     const forumChip = (f) => `<li class="rp-forum${f.region && f.region === myR ? ' mine' : ''}">${f.region ? UI.regionDot(f.region) + ' <strong>' + esc(FCR.regionName(f.region)) + '</strong>' : '<strong>Special</strong>'}${f.kind && f.kind !== 'regular' ? ` <span class="small muted">${esc(f.kind)}</span>` : ''}
-        <span class="small">${joinDot([esc(f.city || ''), f.area ? UI.areaLink(f.area, { noname: true }) : '', f.start ? fmtRange(f.start, f.end) : fmtD(f.month)])}</span>${fStatus(f) && fStatus(f) !== 'held' ? ` <span class="badge${fStatus(f) === 'scheduled' ? ' new' : ''}">${esc(fStatus(f))}</span>` : ''}${f.attendance ? ` <span class="small muted">${f.attendance.toLocaleString('en-US')} attended</span>` : ''}${f.note ? ` <span class="small muted">— ${esc(f.note)}</span>` : ''}</li>`;
+        <span class="small">${joinDot([esc(f.city || ''), f.venue ? `<span class="muted">${esc(f.venue)}</span>` : '', f.area ? UI.areaLink(f.area, { noname: true }) : '', f.program_start ? fmtRange(f.program_start, f.program_end || f.program_start) : f.start ? fmtRange(f.start, f.end) : fmtD(f.month)])}</span>${fStatus(f) && fStatus(f) !== 'held' ? ` <span class="badge${fStatus(f) === 'scheduled' ? ' new' : ''}">${esc(fStatus(f))}</span>` : ''}${f.attendance ? ` <span class="small muted">${f.attendance.toLocaleString('en-US')} attended</span>` : ''}${f.note ? ` <span class="small muted">— ${esc(f.note)}</span>` : ''}</li>`;
     const forums = fyears.map((y) => `<div class="rp-fy"><div class="rp-fy-h"><strong>${y}</strong> <span class="small muted">${y % 2 ? 'odd year' : 'even year'}</span></div><ul class="rp-flist">${(RF.list || []).filter((f) => f.year === y).map(forumChip).join('')}</ul></div>`).join('');
     const icList = (IC.list || []).slice().sort((a, b) => b.year - a.year).map((c) => `<li><strong>${c.year}</strong> ${esc(c.city || 'site not chosen')}${c.start ? ' · ' + fmtRange(c.start, c.end) : ''} <span class="badge${c.status === 'cancelled' ? ' rot' : fStatus(c) === 'held' ? '' : ' new'}">${esc(fStatus(c))}</span>${c.theme ? ` <em class="small">${esc(c.theme)}</em>` : ''}${c.attendance ? ` <span class="small">· ${c.attendance.toLocaleString('en-US')} attended</span>` : ''}${c.note ? `<div class="small muted">${esc(c.note)}</div>` : ''}</li>`).join('');
     const wmList = (WM.list || []).slice().sort((a, b) => b.year - a.year).map((w) => `<li><strong>${w.year}</strong> ${esc(w.type)}${w.n ? ' ' + FCR.ordinal(w.n) : ''} · ${esc(w.place || '')}${w.start ? ' · ' + fmtRange(w.start, w.end) : w.month ? ' · ' + fmtD(w.month) : ''}${w.status ? ` <span class="badge${fStatus(w) === 'held' ? '' : ' new'}">${esc(fStatus(w))}</span>` : ''}${w.theme ? `<div class="small"><em>${esc(w.theme)}</em></div>` : ''}${w.note ? `<div class="small muted">${esc(w.note)}</div>` : ''}</li>`).join('');

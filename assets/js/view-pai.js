@@ -1,5 +1,6 @@
 /* Proposed Agenda Items page (#/agenda[/item/<key> | /theme/<id> | /topic/<id> | /status/<fwd|no|under|out|deferred> |
-   /body/<key> | /forwarded | /trends | /last | /process]).
+   /body/<key> | /forwarded | /trends | /last | /process | /submit]) and the Conference agenda page (#/agenda/conference[/<COMMITTEE>
+   [/<letter>]]: confPage).
    Data: data/src/pai.json → FCR.RAW.pai — GSO's status grid of the proposed agenda items (PAIs) for the next Conference and
    what the trustees' committees and boards decided at the fall board weekend, in this app's own words:
    {source (the latest grid: title, as_of, total, ordinal, pages, drive_name, drive_url, spanish_url, note), previous_grid (the
@@ -17,22 +18,42 @@
    reference), by, keys, to_committee | null, to_provisional, to_text, summary, why | null, cite, also?, themes, note?,
    related? (reference only)}] (in display order: Final Report committee order, most proposals first, reference last),
    open_meetings:[{id, by | null, date ('YYYY-MM-DD' | 'YYYY-MM' | null), approx, date_note, keys, text, cite, also?,
-   calendar_id?, title? (heading of an entry with no proposals)}], observations, last (the cycle before: outcomes per body
-   and theme), history (counts per year, process steps, facts)}. Checked by build_data.py check_pai / check_pai_decisions.
+   calendar_id?, title? (heading of an entry with no proposals)}], conference_agenda? (the next Conference's agenda as GSO
+   lists it per Conference committee: {conference, year, stage (preliminary | final), title, as_of, issued, pages, drive_name,
+   drive_url, note, not_listed?, committees:[{committee, roman, heading, page, items:[{id ('FINANCE-E'), letter, page, title,
+   kind (standing | ongoing | new | added), why, pai, topic, followups, actions, learn, note?}]}]}), observations, last (the
+   cycle before: outcomes per body and theme), history (counts per year, process steps, facts)}. Checked by build_data.py
+   check_pai / check_pai_decisions / check_conference_agenda.
    Statuses: forwarded | forwarded_topic | no_action | under | withdrawn | superseded | removed | deferred (the 2025 items held
    for the Conference), grouped by statusGroup() as fwd | no | under | out | deferred for the filter, the counts and routes.
    The grid and the board reports go to Conference members only, and the grid prints every motion as submitted: the repo
    keeps no submitted wording and no group names, so rows show the summaries, the submitter kind and named districts/areas
    only (`quote` is never shown).
-   Page: where things stand (a stepper from FCR.calendar, honours ?today=; a note when the date viewed comes before the grid,
+   Page: a call to action for the next Conference's proposals (#pai-submit: GSO's online form from pai.json submit_form via
+   FCR.paiForm, opened in a new tab, with its deadline from the Calendar and the pai-deadline rule's Area 65 tip; once the
+   deadline has passed (?today=), a note to ask the area delegate for the next form, without the link), where things stand (a stepper from FCR.calendar, honours ?today=; a note when the date viewed comes before the grid,
    or a board weekend has met since it), stat tiles, what stands out, what goes to the Conference (the agenda topics by
    Conference committee, what is still open, why the rest got no action), trends (charts in plain HTML/CSS: each mark
    focusable with a text data-tip, each chart with a "Show as table" twin), themes explained, all proposals (filters, search,
    copies folded into their original in the same status section, section headings counting every proposal, incremental
    "Show more"; each row with its board weekend decision), last cycle, how a
-   proposal travels, source. Deep links: item/<key> resets the filters, opens and highlights the row; theme/<id> filters the
+   proposal travels, source. Once conference_agenda is loaded and GSO had sent it by the day viewed (FCR.confAgenda.on),
+   each agenda topic card and forwarded row names its line ("On the preliminary agenda: Finance E") beside the board
+   weekend's own routing (kept as its reports give it), and "What goes to the Conference" links the agenda page; the
+   stepper area's button to it adds the date GSO sent it when viewed before then.
+   Conference agenda page: the committees in printed order (I-XIII), each line with its kind badge (standing / from <year> /
+   new proposal / added by the trustees), why it is that kind, its note and links (proposals, agenda topic, follow-up
+   requests → #/actions/request/<id>, Advisory Actions, Learn); stat tiles (lines per kind, forwarded proposals on it, this
+   app's committee guess against it, follow-ups with a line), a filter by kind, what happens next (dates from the Calendar
+   steps), what is not on it yet, the Drive copy. /conference/<COMMITTEE> scrolls to that committee, /<letter> highlights the
+   line; an unknown committee or letter is the whole agenda with a callout. FCR.confAgenda exposes the lines (by committee,
+   follow-up request, Advisory Action, proposal) and its date gate (on(t)) to the Committees, Advisory Actions, Learn and
+   Board Weekends pages. While the form is open its
+   head links the next cycle (#/agenda/submit), and "How a proposal travels" repeats the call to action in one line.
+   Deep links: item/<key> resets the filters, opens and highlights the row; theme/<id> filters the
    list and opens that theme's explainer; topic/<id> highlights that agenda topic; status/<group> and body/<key> filter the
-   list; forwarded | trends | last | process scroll to their section; an unknown key, id or value is the plain page with a
+   list; forwarded | trends | last | process scroll to their section, submit to the call to action (how a proposal travels
+   when there is none); an unknown key, id or value is the plain page with a
    callout. Styles: assets/css/pai.css (class prefix pai-). */
 (function () {
   'use strict';
@@ -127,6 +148,57 @@
   const topicBy = dict(); TOPICS.forEach((t) => { topicBy[t.id] = t; });
   const topicLink = (id) => (topicBy[id] ? `<a href="${topicHref(id)}">${esc(topicBy[id].title)}</a>` : '');
   const openBy = dict(); OPEN.forEach((m) => (m.keys || []).forEach((k) => { openBy[k] = m; }));   // still-open item → where it is decided next
+  // the Conference agenda (conference_agenda): committees in printed order, one entry per line; lookups by line id, committee,
+  // agenda topic, proposal, follow-up request and Advisory Action ({l: the line, c: its committee section})
+  const CA = P.conference_agenda && (P.conference_agenda.committees || []).length ? P.conference_agenda : null;
+  const CA_CMS = CA ? CA.committees : [];
+  const caCm = dict(), caLine = dict(), caByTopic = dict(), caByKey = dict(), caByReq = dict(), caByAct = dict();
+  CA_CMS.forEach((c) => {
+    caCm[c.committee] = c;
+    (c.items || []).forEach((l) => {
+      const x = { l, c };
+      caLine[l.id] = x;
+      if (l.topic) caByTopic[l.topic] = x;
+      (l.pai || []).forEach((k) => { caByKey[k] = x; });
+      (l.followups || []).forEach((r) => { (caByReq[r] = caByReq[r] || []).push(x); });
+      (l.actions || []).forEach((a) => { (caByAct[a] = caByAct[a] || []).push(x); });
+    });
+  });
+  const CA_LINES = CA_CMS.reduce((s, c) => s.concat((c.items || []).map((l) => caLine[l.id])), []);
+  const CA_STAGE = CA ? (CA.stage === 'final' ? 'final' : 'preliminary') : '';
+  const CA_ORD = CA ? nth(CA.conference) : nth(ORD);
+  const caAsOf = () => (CA ? UI.fmtDate(CA.as_of, 'long') : '');   // "November 2026"
+  /** "77th Conference agenda (preliminary, as of November 2026)". */
+  const caName = (withStage) => `${CA_ORD} Conference agenda${withStage && CA ? ` (${CA_STAGE}, as of ${caAsOf()})` : ''}`;
+  const CA_KINDS = ['standing', 'ongoing', 'new', 'added'];
+  const CA_KIND = { standing: 'standing', ongoing: `from ${(CA ? CA.year : CY) - 1}`, new: 'new proposal', added: 'added by the trustees' };
+  const CA_KIND_PL = { standing: 'standing', ongoing: `from ${(CA ? CA.year : CY) - 1}`, new: 'new proposals', added: 'added by the trustees' };
+  const CA_KIND_TIP = {
+    standing: 'Business this committee takes up every year or on a set cycle: kits and workbooks, slates, dates, themes, contribution limits.',
+    ongoing: `Work carried over from an earlier Conference: a progress report, a draft or an item recommitted to the committee (most were asked for in ${(CA ? CA.year : CY) - 1}).`,
+    new: 'A proposed agenda item the trustees’ committees and boards forwarded this fall, alone or in a general topic.',
+    added: 'Put on the agenda by a trustees’ committee itself, not by a proposal.',
+  };
+  /** The ISO day viewed (FCR.today(), so ?today= works). */
+  const todayIso = () => (FCR.calendar ? FCR.calendar.todayStr() : (() => { const d = FCR.today(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })());
+  /** GSO had sent the agenda list by the ISO day t (default: the day viewed): pages that cite it hide it before then. */
+  const caOn = (t) => !!CA && !!CA.issued && (t || todayIso()) >= CA.issued;
+  /** #/agenda/conference[/<COMMITTEE>[/<letter>]] */
+  const caHref = (cid, letter) => `#/agenda/conference${cid ? '/' + encodeURIComponent(cid) + (letter ? '/' + encodeURIComponent(letter) : '') : ''}`;
+  /** "Finance E" (the committee's printed heading and the line's letter). */
+  const caLabel = (x) => `${x.c.heading} ${x.l.letter}`;
+  const caLink = (x) => (x ? `<a href="${caHref(x.c.committee, x.l.letter)}" data-tip="${esc(`${x.c.roman}. ${x.c.heading}, line ${x.l.letter}: ${x.l.title}`)}">${esc(caLabel(x))}</a>` : '');
+  // for the Committees and Advisory Actions pages (views2.js, view-actions.js): the agenda's lines without loading this view's data;
+  // on(t): GSO had sent the list by the ISO day t (default the day viewed), so a page viewed before then leaves it out
+  FCR.confAgenda = CA ? {
+    data: CA, stage: CA_STAGE, ordinal: CA_ORD, asOf: caAsOf, name: caName, href: caHref, label: caLabel, kind: CA_KIND, kindTip: CA_KIND_TIP, on: caOn,
+    line: (id) => caLine[id] || null,
+    committee: (cid) => (caCm[cid] ? (caCm[cid].items || []).map((l) => caLine[l.id]) : []),
+    byRequest: (rid) => caByReq[rid] || [],
+    byAction: (aid) => caByAct[aid] || [],
+    byKey: (k) => caByKey[k] || null,
+    byTopic: (id) => caByTopic[id] || null,
+  } : null;
   const dlink = (url, txt) => (url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(txt)} ↗</a>` : esc(txt));   // a Drive copy (opens in a new tab)
   const learnTitle = (id) => { const n = FCR.learnTree && FCR.learnTree.node(id); return n ? n.title : null; };
   const learnChips = (ids) => (ids || []).filter(learnTitle).map((id) => `<a class="chip" href="#/learn/${esc(id)}">${esc(learnTitle(id))}</a>`).join(' ');
@@ -239,7 +311,7 @@
         'pai item', x.key, x.n, label(x), bodyName(x.body), STATUS[x.status], GROUP[statusGroup(x)], x.asks, x.outcome, x.differs,
         // the board weekend's decision: its reason, the topic it joined, where it goes or was handed
         dc.reason, ACTION[dc.action], dc.topic && topicBy[dc.topic] ? topicBy[dc.topic].title : '', dc.to_text, dc.to_provisional ? 'provisional routing' : '',
-        dc.referred_to, RK[dc.reason_kind]].join(' ')) + ' ';
+        dc.referred_to, RK[dc.reason_kind], caByKey[x.key] && caOn() ? `${CA_STAGE} agenda ${caLabel(caByKey[x.key])}` : ''].join(' ')) + ' ';
     });
     return D;
   }
@@ -256,7 +328,7 @@
     { id: 'q4', rules: ['gsb-q4'], t: 'Trustees decide', s: 'fall board weekend' },
     { id: 'prelim', rules: ['preliminary-agenda', 'pai-status-grid'], t: 'Preliminary agenda', s: 'and a new grid' },
     { id: 'q1', rules: ['gsb-q1'], t: 'Winter weekend', s: 'board meets' },
-    { id: 'final', rules: ['final-agenda'], t: 'Final agenda', s: 'early February' },
+    { id: 'final', rules: ['final-agenda'], t: 'Final agenda', s: 'and workload plan' },
     { id: 'bg', rules: ['background-posted'], t: 'Background', s: 'reaches members' },
     { id: 'spring', rules: ['a65-spring-assembly'], t: 'Mock committees', s: 'Area 65 Spring Assembly' },
     { id: 'conf', rules: ['conference'], t: `${nth(ORD)} Conference`, s: 'New York' },
@@ -297,7 +369,7 @@
   /** Once the grid carries the board weekend's decisions: what it shows, and what is still to come before the final agenda. */
   function decidedLine(S, t) {
     const d = derive(), g = (id) => S.find((s) => s.id === id), q1 = g('q1'), fin = g('final');
-    const head = `GSO’s ${fmtD(SRC.as_of)} grid shows what the ${WK.toLowerCase()}${wkRange() ? ` (${wkRange()})` : ''} decided: ${d.fwd} of the ${num(SRC.total)} proposals go to the ${nth(ORD)} Conference (${plural(d.entries, 'agenda entry', 'agenda entries')} so far${d.added ? `, counting ${d.added} the trustees’ committees added` : ''}), ${d.no} got no action and ${d.open} ${d.open === 1 ? 'is' : 'are'} still open${d.out ? `; the other ${d.out} had been withdrawn, superseded or removed before the weekend` : ''}.${d.later ? ` Of the ${d.fwd + d.no} forwarded or given no action, ${d.later} ${d.later === 1 ? 'was' : 'were'} decided at later meetings.` : ''}`;
+    const head = `GSO’s ${fmtD(SRC.as_of)} grid shows what the ${WK.toLowerCase()}${wkRange() ? ` (${wkRange()})` : ''} decided: ${d.fwd} of the ${num(SRC.total)} proposals go to the ${nth(ORD)} Conference (${plural(d.entries, 'agenda entry', 'agenda entries')} so far${d.added ? `, counting ${d.added} that are not proposals` : ''}), ${d.no} got no action and ${d.open} ${d.open === 1 ? 'is' : 'are'} still open${d.out ? `; the other ${d.out} had been withdrawn, superseded or removed before the weekend` : ''}.${d.later ? ` Of the ${d.fwd + d.no} forwarded or given no action, ${d.later} ${d.later === 1 ? 'was' : 'were'} decided at later meetings.` : ''}`;
     // meetings of their own on open items (the interim meetings; a board weekend is named below), as held or still to come
     const held = [], next = [];
     OPEN.filter((m) => (m.keys || []).length && m.by).forEach((m) => {
@@ -310,7 +382,8 @@
     });
     if (q1 && q1.start > t) next.push(`the winter board weekend (${when(q1)})`);
     if (fin && fin.start > t) next.push(`the final agenda (${when(fin)})`);
-    return head + (held.length ? ` Since then ${listAnd(held)}; the next grid will show the outcome.` : '') + (next.length ? ` Still to come: ${listAnd(next)}.` : '');
+    const ca = CA && t >= CA.issued ? ` GSO’s ${CA_STAGE} agenda, as of ${caAsOf()}, lists ${CA_LINES.length} lines for the ${CA_CMS.length} Conference committees, ${CA_LINES.filter((x) => x.l.kind === 'new').length} of them forwarded proposals.` : '';
+    return head + ca + (held.length ? ` Since then ${listAnd(held)}; the next grid will show the outcome.` : '') + (next.length ? ` Still to come: ${listAnd(next)}.` : '');
   }
 
   /** One line on what the date (FCR.today(), so ?today= works) means for these proposals. */
@@ -323,7 +396,9 @@
       return `This cycle is over: the ${nth(ORD)} Conference met ${when(conf)}. Its Final Report${rep && t < rep.start ? ` (expected ${when(rep)})` : ''} shows what became of each agenda item.${!next78 ? ''
         // the deadline day itself still counts (proposals are accepted until 11:59 pm)
         : t <= next78.start ? ` New proposals now go to the ${nth(ORD + 1)} Conference (deadline ${fmtD(next78.start)}).`
-          : ` Proposals for the ${nth(ORD + 1)} Conference closed on ${fmtD(next78.start)}; new ones now go to the ${nth(ORD + 2)} Conference.`}`;
+          // within a year of that cutoff (the next one falls on the same day by the rule) the one after is next; later, none
+          : t <= `${+next78.start.slice(0, 4) + 1}${next78.start.slice(4)}` ? ` Proposals for the ${nth(ORD + 1)} Conference closed on ${fmtD(next78.start)}; new ones now go to the ${nth(ORD + 2)} Conference.`
+            : ` Proposals for the ${nth(ORD + 1)} Conference closed on ${fmtD(next78.start)}; ask your area delegate where new ones go now.`}`;
     }
     // the grid in the app carries the fall decisions and the date viewed is on or after it, before the winter weekend
     if (HAS_DEC && t >= SRC.as_of && !(q1 && t >= q1.start)) return decidedLine(S, t);
@@ -608,15 +683,19 @@
       return `<span class="pai-tpn">${itemLink(k)}${cs.length ? `<span class="pai-cpn" data-tip="${esc(`Same wording: ${cs.join(', ')}`)}">+${cs.length}<span class="pai-sr"> with the same wording: ${esc(cs.join(', '))}</span></span>` : ''}</span>`;
     }).join(' ');
   }
-  function topicCard(tp, groupProv) {
+  function topicCard(tp, groupProv, t) {
     const keys = tp.keys || [], n = keys.length;
     const copies = keys.filter((k) => byKey[k] && byKey[k].same_as).length;
-    const kind = tp.kind === 'added' ? `Added by the ${byShort(tp.by)}`
+    const line = caOn(t) ? caByTopic[tp.id] : null;   // the agenda's line, once GSO had sent the list by the day viewed
+    // an 'added' entry the agenda lists as ongoing work (the P-13 revision) is a request an earlier Conference made, not the
+    // trustees' committee's own item
+    const kind = tp.kind === 'added' ? (line && line.l.kind === 'ongoing' ? `Ongoing work from an earlier Conference` : `Added by the ${byShort(tp.by)}`)
       : (tp.kind === 'general_topic' ? `${plural(n, 'proposal')} in one topic` : n > 1 ? `${n} proposals as one item` : '1 proposal') + (copies ? ` · ${plural(copies, 'exact copy', 'exact copies')}` : '');
     const id = esc(tp.id);
     return `<article class="card pai-topic pai-tp-${esc(tp.kind)}" id="pai-tp-${id}" aria-labelledby="pai-tph-${id}">
       <h4 class="pai-tp-t" id="pai-tph-${id}"><a href="${topicHref(tp.id)}">${esc(tp.title)}</a></h4>
       <div class="pai-tp-meta small"><span class="badge pai-kind">${esc(kind)}</span>${tp.kind !== 'added' ? ` <span>forwarded by the ${esc(byShort(tp.by))}</span>` : ''}${tp.to_provisional && !groupProv ? ` <span class="pai-gtag" tabindex="0" data-tip="${esc(PROV_TIP)}">provisional routing</span>` : ''}</div>
+      ${line ? `<p class="small pai-tp-ca"><span class="muted">On the ${esc(CA_STAGE)} agenda:</span> ${caLink(line)}</p>` : ''}
       <p class="pai-tp-sum">${linkify(tp.summary)}</p>
       ${tp.why ? `<p class="small ink2 pai-tp-why"><strong>Why:</strong> ${linkify(tp.why)}</p>` : ''}
       ${tp.note ? `<p class="small muted">${linkify(tp.note)}</p>` : ''}
@@ -625,8 +704,9 @@
   }
   /** The agenda topics by Conference committee (Final Report order, the unnamed last), then the reference notes. fin: the
       final-agenda step; finPast: it has ended by the day viewed (the routings shown stay the board weekend's, so the notes
-      say the final agenda can move them rather than that it will settle them). */
-  function topicsHTML(fin, finPast) {
+      say the final agenda can move them rather than that it will settle them); t: the day viewed (each card names its agenda
+      line once GSO had sent the list). */
+  function topicsHTML(fin, finPast, t) {
     const ORDER = Object.keys(FCR.COMMITTEES);
     const gm = new Map();
     ENTRIES.forEach((tp) => { const k = tp.to_committee && FCR.COMMITTEES[tp.to_committee] ? tp.to_committee : ''; if (!gm.has(k)) gm.set(k, []); gm.get(k).push(tp); });
@@ -634,11 +714,11 @@
     const html = groups.map(([c, ts]) => {
       const props = ts.reduce((s, tp) => s + (tp.keys || []).length, 0);
       const allProv = ts.every((tp) => tp.to_provisional);
-      const note = !c ? `The ${esc(WK.toLowerCase())} reports name only the ${esc(nth(ORD))} Conference for these; the final agenda gives each a committee.`
+      const note = !c ? `The ${esc(WK.toLowerCase())} reports name only the ${esc(nth(ORD))} Conference for these; ${caOn(t) ? (CA_STAGE === 'final' ? 'the final agenda places each (shown on its card).' : `the ${esc(CA_STAGE)} agenda places each (shown on its card), and the final agenda can still move it.`) : 'the final agenda gives each a committee.'}`
         : allProv ? (finPast ? `Provisional routing: named for possible routing only; the final agenda (${esc(when(fin))}) can place these with another committee.`
           : `Provisional routing: named for possible routing only; the final agenda in early February settles the committee.`) : '';
       return `<div class="pai-cgroup"><h3 class="pai-h3">${c ? ccLink(c) : `Committee not named in the ${esc(WK.toLowerCase())} reports`} <span class="small muted">${plural(ts.length, 'entry', 'entries')}${props ? ` · ${plural(props, 'proposal')}` : ''}</span></h3>
-        ${note ? `<p class="small muted pai-cnote">${note}</p>` : ''}<div class="pai-topics">${ts.map((tp) => topicCard(tp, allProv)).join('')}</div></div>`;
+        ${note ? `<p class="small muted pai-cnote">${note}</p>` : ''}<div class="pai-topics">${ts.map((tp) => topicCard(tp, allProv, t)).join('')}</div></div>`;
     }).join('');
     const refs = TOPICS.filter((tp) => tp.kind === 'reference').map((tp) => {
       const rel = (tp.related || []).filter((k) => byKey[k] && !new RegExp(`#${k}\\b`).test(tp.summary || ''));   // the summary links most of them already
@@ -708,9 +788,11 @@
     const d = derive(), fin = S.find((s) => s.id === 'final');
     const finPast = !!(fin && fin.end && fin.end < t);
     return `<section id="pai-fwd" class="pai-sec" tabindex="-1" aria-labelledby="pai-fwd-h"><h2 class="section-title" id="pai-fwd-h">What goes to the ${esc(nth(ORD))} Conference</h2>
-      <p class="ink2 pai-fwd-lede">At the ${esc(WK.toLowerCase())}${wkRange() ? ` (${esc(wkRange())})` : ''} the trustees’ committees and boards decided on ${d.atWk} of the ${num(SRC.total)} proposals${d.later ? `; ${d.later} more ${d.later === 1 ? 'was' : 'were'} decided at later meetings` : ''}. ${d.later ? 'In all they' : 'They'} forwarded ${d.fwd} (${pct(d.fwd, SRC.total)}%), which reach the agenda as ${plural(d.fromProps, 'entry', 'entries')}${d.added ? `; with ${d.added} the trustees’ committees added on their own, that makes ${d.entries}${finPast ? '' : ' so far'}` : ''}. ${d.no} got no action and ${d.open} ${d.open === 1 ? 'was' : 'were'} left open${d.out ? `; the other ${d.out} had been withdrawn, superseded or removed before the weekend` : ''}. ${finPast ? `The routings shown here are the ${esc(WK.toLowerCase())}’s; the final agenda (${esc(when(fin))}) can place some items with another committee.` : `Committee routings can still change until the final agenda${fin ? ` (${esc(when(fin))})` : ' in early February'}.`}
+      <p class="ink2 pai-fwd-lede">At the ${esc(WK.toLowerCase())}${wkRange() ? ` (${esc(wkRange())})` : ''} the trustees’ committees and boards decided on ${d.atWk} of the ${num(SRC.total)} proposals${d.later ? `; ${d.later} more ${d.later === 1 ? 'was' : 'were'} decided at later meetings` : ''}. ${d.later ? 'In all they' : 'They'} forwarded ${d.fwd} (${pct(d.fwd, SRC.total)}%), which reach the agenda as ${plural(d.fromProps, 'entry', 'entries')}${d.added ? `; with ${d.added} that are not proposals (items a trustees’ committee put on itself, or work an earlier Conference asked for), that makes ${d.entries}${finPast ? '' : ' so far'}` : ''}. ${d.no} got no action and ${d.open} ${d.open === 1 ? 'was' : 'were'} left open${d.out ? `; the other ${d.out} had been withdrawn, superseded or removed before the weekend` : ''}. ${caOn(t) ? `The committees below are the ${esc(WK.toLowerCase())}’s routings, as its reports give them; each entry also names its line on GSO’s <a href="${caHref()}">${esc(caName())}</a> (${esc(CA_STAGE)}, as of ${esc(caAsOf())}: ${plural(CA_LINES.length, 'line')} in all, ${CA_LINES.filter((x) => x.l.kind === 'new').length} of them forwarded proposals), which can place it with another committee${CA_STAGE === 'preliminary' ? `; ${finPast ? `the final agenda (${esc(when(fin))}) can move some again under the workload plan` : `the final agenda${fin ? ` (${esc(when(fin))})` : ''} can still move some under the workload plan`}` : ''}.`
+          : finPast ? `The routings shown here are the ${esc(WK.toLowerCase())}’s; the final agenda (${esc(when(fin))}) can place some items with another committee.` : `Committee routings can still change until the final agenda${fin ? ` (${esc(when(fin))})` : ' in early February'}.`}
         Citations such as “${esc(DS.short || 'board reports')} p. 52” give the PDF page of the weekend’s board and committee reports.</p>
-      ${topicsHTML(fin, finPast)}
+      ${caOn(t) ? `<p class="pai-ca-cta"><a class="btn primary pai-ca-btn" href="${caHref()}">${esc(caName(true))} →</a> <span class="small muted">every committee’s standing, ongoing and new lines</span></p>` : ''}
+      ${topicsHTML(fin, finPast, t)}
       ${openHTML(t, S)}
       ${whyNotChart()}
     </section>`;
@@ -809,7 +891,8 @@
     const fwd = dc.action === 'forwarded' || dc.action === 'forwarded_topic';
     const lines = [];
     if (dc.topic && topicBy[dc.topic]) lines.push(`<span class="muted">Part of:</span> ${topicLink(dc.topic)}`);
-    if (fwd) lines.push(`<span class="muted">Goes to:</span> ${dc.to_committee && FCR.COMMITTEES[dc.to_committee] ? ccLink(dc.to_committee) : `the ${esc(nth(ORD))} Conference (committee not named in the ${esc(WK.toLowerCase())} reports)`}${dc.to_provisional ? ` <span class="pai-gtag" tabindex="0" data-tip="${esc(PROV_TIP)}">provisional routing</span>` : ''}`);
+    const cal = fwd && caOn() && caByKey[x.key];   // its agenda line, once GSO had sent the list by the day viewed
+    if (fwd) lines.push(`<span class="muted">Goes to:</span> ${dc.to_committee && FCR.COMMITTEES[dc.to_committee] ? ccLink(dc.to_committee) : `the ${esc(nth(ORD))} Conference (committee not named in the ${esc(WK.toLowerCase())} reports)`}${dc.to_provisional ? ` <span class="pai-gtag" tabindex="0" data-tip="${esc(PROV_TIP)}">provisional routing</span>` : ''}${cal ? ` · on the ${esc(CA_STAGE)} agenda as ${caLink(cal)}` : ''}`);
     if (dc.referred_to) lines.push(`<span class="muted">${dc.action === 'referred' ? 'Referred to' : 'Handed to'}:</span> ${esc(dc.referred_to)}`);
     const rk = dc.action === 'no_action' && RK[dc.reason_kind] ? ` <span class="pai-rk" tabindex="0" data-tip="${esc(RKA[dc.reason_kind] || '')}">${esc(RK[dc.reason_kind])}</span>` : '';
     // the head already says "No action": a reason that opens with "No action;" (":" or ".") starts after it. "No action on …"
@@ -888,7 +971,7 @@
     const note = (n) => `<li>${esc(n.text)}${n.cite ? ` <span class="small muted">(${esc(n.cite)})</span>` : ''}</li>`;
     return `<section id="pai-last" class="pai-sec" tabindex="-1" aria-labelledby="pai-last-h"><h2 class="section-title" id="pai-last-h">Last year: what happened</h2>
       <p class="ink2">For the ${esc(nth(ORD - 1))} Conference (${CY - 1}) the grid listed ${plural(LAST.total, 'proposal')}. ${LAST.forwarded} (${pct(LAST.forwarded, LAST.total)}%) were forwarded to the Conference, ${LAST.not_forwarded} were not, and ${LAST.withdrawn} ${LAST.withdrawn === 1 ? 'was' : 'were'} withdrawn or removed. Item numbers below are last cycle’s.</p>
-      ${HAS_DEC ? `<p class="ink2">This ${esc(WK.replace(/ board weekend$/, '').toLowerCase())} the trustees’ committees and boards forwarded ${d.fwd} of the ${num(SRC.total)} proposals for the ${esc(nth(ORD))} Conference (${pct(d.fwd, SRC.total)}%${d.laterFwd ? `; ${d.laterFwd} of them at ${d.laterFwd === 1 ? 'a later meeting' : 'later meetings'}` : ''}), which make ${plural(d.fromProps, 'agenda entry', 'agenda entries')}${d.added ? ` (${d.entries} with the ${d.added} they added themselves)` : ''}; for the ${esc(nth(ORD - 1))} Conference they forwarded ${LAST.forwarded} of ${LAST.total} (${pct(LAST.forwarded, LAST.total)}%). <a href="#/agenda/forwarded">What goes to the ${esc(nth(ORD))} Conference →</a></p>` : ''}
+      ${HAS_DEC ? `<p class="ink2">This ${esc(WK.replace(/ board weekend$/, '').toLowerCase())} the trustees’ committees and boards forwarded ${d.fwd} of the ${num(SRC.total)} proposals for the ${esc(nth(ORD))} Conference (${pct(d.fwd, SRC.total)}%${d.laterFwd ? `; ${d.laterFwd} of them at ${d.laterFwd === 1 ? 'a later meeting' : 'later meetings'}` : ''}), which make ${plural(d.fromProps, 'agenda entry', 'agenda entries')}${d.added ? ` (${d.entries} with the ${d.added} that are not proposals)` : ''}; for the ${esc(nth(ORD - 1))} Conference they forwarded ${LAST.forwarded} of ${LAST.total} (${pct(LAST.forwarded, LAST.total)}%). <a href="#/agenda/forwarded">What goes to the ${esc(nth(ORD))} Conference →</a></p>` : ''}
       <div class="table-wrap pai-fw-wrap"><table class="t compact pai-fw"><caption class="pai-sr">Proposals forwarded to the ${esc(nth(ORD - 1))} Conference and what happened</caption>
         <thead><tr><th class="n">Item</th><th>Proposal</th><th>Heard by</th><th>What happened</th></tr></thead>
         <tbody>${fw.map((f) => `<tr><td class="n" data-l="Item">${esc(f.n)}</td><td data-l="Proposal">${esc(f.title)}</td><td data-l="Heard by">${f.conf_committee ? esc(FCR.cname(f.conf_committee)) : '—'}</td>
@@ -902,14 +985,59 @@
     </section>`;
   }
 
+  // ---------- GSO's proposal form for the next Conference (pai.json submit_form, via FCR.paiForm) ----------
+  // the Area 65 tip is the calendar rule pai-deadline's what_to_do, so it is written in one place
+  const PAI_RULE = ((((FCR.RAW && FCR.RAW.calendar) || {}).rules) || []).find((r) => r.id === 'pai-deadline') || {};
+  /** The form's deadline as the Calendar has it ("Thu, Sep 30, 2027, 11:59 pm", its countdown and key), else the bare date;
+      and Area 65's Fall Assembly before it (the calendar rule a65-fall-assembly in that September), or null. */
+  function formDates(fm) {
+    const C = FCR.calendar, y = fm.deadline.slice(0, 4);
+    const list = C ? C.items({ from: `${y}-08-01`, to: fm.deadline, scope: 'everything' }) : [];
+    const o = list.find((x) => x.ruleId === 'pai-deadline' && x.start === fm.deadline) || null;
+    const fa = list.find((x) => x.ruleId === 'a65-fall-assembly') || null;
+    return { txt: o ? C.when(o) : `${fmtD(fm.deadline)}${fm.time ? ', ' + fm.time : ''}`, cd: o ? C.countdown(o) : '', key: o ? o.key : '', fa };
+  }
+  /** The call to action for the next Conference's proposals (#pai-submit, deep link #/agenda/submit). Open: the button to
+      GSO's form (new tab), the deadline (marked expected while GSO has not printed it), Area 65's usual route and the area
+      delegate; closed: the cutoff has passed, ask the delegate for the next form (no link); early (a day viewed before the
+      Conference before closed its list): nothing. compact: one paragraph, for "How a proposal travels". */
+  function submitHTML(t, compact) {
+    const fm = FCR.paiForm ? FCR.paiForm(t) : null;
+    if (!fm || fm.state === 'early') return '';
+    const w = formDates(fm), oF = nth(fm.conference), oN = nth(fm.conference + 1);
+    const dl = w.key ? `<a href="#/calendar/${encodeURIComponent(w.key)}">${esc(w.txt)}</a>` : esc(w.txt);
+    const exp = fm.expected ? ` <span class="badge pai-submit-exp" tabindex="0" data-tip="${esc(fm.deadlineNote)}">expected</span>` : '';
+    if (fm.state === 'closed') {
+      // a year after the cutoff the next Conference's own cutoff (the same day, by the rule) has passed too: name none then
+      const day = t || todayIso(), nextCut = `${+fm.deadline.slice(0, 4) + 1}${fm.deadline.slice(4)}`;
+      const txt = day <= nextCut ? `The ${oF} Conference’s cutoff (${w.txt}) has passed; proposals sent since then go to the ${oN} Conference (${fm.year + 1}). Ask your area delegate for the next form.`
+        : `The ${oF} Conference’s cutoff (${w.txt}) has passed, and this form’s cycle is over. Ask your area delegate for the current form.`;
+      return compact ? `<p class="small ink2 pai-submit-inline">${esc(txt)}</p>`
+        : `<aside class="card pai-submit closed" id="pai-submit" tabindex="-1" aria-labelledby="pai-submit-h"><h2 class="pai-submit-h" id="pai-submit-h">Proposals for the ${esc(oF)} Conference (${fm.year}) have closed</h2><p class="small ink2">${esc(txt)}</p></aside>`;
+    }
+    const btn = (cls, label) => `<a class="btn ${cls} pai-submit-btn" href="${esc(fm.url)}" target="_blank" rel="noopener noreferrer">${esc(label)} <span aria-hidden="true">↗</span><span class="pai-sr"> (GSO’s online form, opens in a new tab)</span></a>`;
+    if (compact) {
+      return `<p class="pai-submit-inline">${btn('', `Submit a proposed agenda item for the ${oF} Conference`)} <span class="small ink2">Deadline: ${dl}${exp}. GSO’s online form; aa.org suggests asking your area delegate for it.</span></p>`;
+    }
+    const fa = w.fa ? ` <span class="muted">(Fall Assembly ${esc(FCR.calendar.when(w.fa))})</span>` : '';
+    return `<aside class="card pai-submit" id="pai-submit" tabindex="-1" aria-labelledby="pai-submit-h">
+      <div class="pai-submit-top"><div><h2 class="pai-submit-h" id="pai-submit-h">Have an idea for the ${esc(oF)} Conference (${fm.year})?</h2>
+        <p class="pai-submit-dl small"><strong>Deadline:</strong> ${dl}${exp}${w.cd ? ` <span class="muted">· ${esc(w.cd)}</span>` : ''}</p></div>
+        ${btn('primary', 'Submit a proposed agenda item')}</div>
+      ${PAI_RULE.what_to_do ? `<p class="small ink2 pai-submit-tip">${esc(PAI_RULE.what_to_do)}${fa}</p>` : ''}
+      <p class="small muted pai-submit-note">GSO’s online form opens in a new tab. aa.org suggests asking your area delegate for the form; your delegate, DCM or GSR can also help shape a proposal.</p>
+    </aside>`;
+  }
+
   // ---------- how a proposal travels ----------
-  function processHTML() {
+  function processHTML(t) {
     const pr = HIST.process || [];
     const numbered = pr.filter((p) => /^\d+\./.test(p.step)), other = pr.filter((p) => !/^\d+\./.test(p.step));
     const facts = HIST.facts || [];
     const pub = HIST.public_url || 'https://www.aa.org/proposed-agenda-item-information';
     return `<section id="pai-process" class="pai-sec" tabindex="-1" aria-labelledby="pai-process-h"><h2 class="section-title" id="pai-process-h">How a proposal travels</h2>
       <nav class="flex pai-links" aria-label="Related pages"><a class="chip" href="#/learn/agenda_path">Learn: the path of an agenda item</a><a class="chip" href="#/calendar">Calendar</a><a class="chip" href="#/actions">Advisory Actions</a><a class="chip" href="${esc(pub)}" target="_blank" rel="noopener">aa.org: proposed agenda item information ↗</a></nav>
+      ${submitHTML(t, true)}
       <div class="pai-proc">
         <ol class="pai-steplist">${numbered.map((p) => `<li><strong>${esc(p.step.replace(/^\d+\.\s*/, ''))}</strong><p>${esc(p.text)} ${p.cite ? `<span class="small muted">(${esc(p.cite)})</span>` : ''}</p></li>`).join('')}</ol>
         <div class="pai-proc-side">
@@ -922,8 +1050,195 @@
     </section>`;
   }
 
+  // ---------- the Conference agenda (#/agenda/conference[/<COMMITTEE>[/<letter>]]) ----------
+  const REQS = ((FCR.RAW && FCR.RAW.followups) || {}).requests || [];
+  const reqBy = dict(); REQS.forEach((r) => { reqBy[r.id] = r; });
+  const clipW = (s, n) => { const w = String(s || '').split(/\s+/).filter(Boolean); return w.length > n ? w.slice(0, n).join(' ').replace(/[,;:.]$/, '') + '…' : w.join(' '); };
+  const reqHref = (id) => `#/actions/request/${encodeURIComponent(id)}`;
+  /** Text of an agenda line: "#96" → the proposal, "p1093" → the Advisory Action, "r26-10" → the follow-up request (each with
+      its summary as a tip); everything else escaped. */
+  function caText(raw) {
+    const re = /#(\d{4}-\d{1,3}|\d{1,3})\b|\b(p\d{3,4})\b|\b(r\d{2}-\d{2})\b/g, out = [];
+    let last = 0, m;
+    raw = String(raw || '');
+    while ((m = re.exec(raw))) {
+      out.push(esc(raw.slice(last, m.index))); last = re.lastIndex;
+      if (m[1]) out.push(byKey[m[1]] ? itemLink(m[1]) : esc(m[0]));
+      else if (m[2]) { const a = aaBy[m[2]]; out.push(a ? `<a href="#/actions/item/${encodeURIComponent(m[2])}" data-tip="${esc(`${a.year} Advisory Action: ${a.text}`)}">${esc(m[2])}</a>` : esc(m[0])); }
+      else { const r = reqBy[m[3]]; out.push(r ? `<a href="${reqHref(m[3])}" data-tip="${esc(`${r.from_year} request: ${r.text}`)}">${esc(m[3])}</a>` : esc(m[0])); }
+    }
+    out.push(esc(raw.slice(last)));
+    return out.join('');
+  }
+  /** One agenda line: its letter, title, kind, why, note and the links (proposals, agenda topic, follow-ups, Advisory Actions, Learn). */
+  function caLineHTML(x, hit) {
+    const l = x.l, keys = (l.pai || []).filter((k) => byKey[k]);
+    const tp = l.topic && topicBy[l.topic];
+    const reqs = (l.followups || []).filter((r) => reqBy[r]);
+    const acts = (l.actions || []).filter((a) => aaBy[a]);
+    const row = (lab, html) => (html ? `<div class="pai-ca-lk"><span class="muted">${lab}</span> ${html}</div>` : '');
+    const props = !keys.length ? '' : keys.length <= 8 ? `<span class="pai-nums">${topicNums(keys)}</span>`
+      : `<details class="pai-ca-more"><summary>${plural(keys.length, 'proposal')}</summary><span class="pai-nums">${topicNums(keys)}</span></details>`;
+    const links = [
+      row(keys.length === 1 ? 'Proposal:' : 'Proposals:', props),
+      row('Agenda topic:', tp ? topicLink(l.topic) : ''),
+      row(reqs.length === 1 ? 'Follow-up:' : 'Follow-ups:', reqs.map((r) => `<a class="chip pai-ca-chip" href="${reqHref(r)}" data-tip="${esc(`${reqBy[r].from_year} request (${r}): ${reqBy[r].text}`)}">${esc(clipW(reqBy[r].text, 7))}</a>`).join(' ')),
+      row('Advisory Actions:', acts.map((a) => `<a class="chip pai-ca-chip" href="#/actions/item/${encodeURIComponent(a)}" data-tip="${esc(`${aaBy[a].year} · ${secName(aaBy[a].sec) || 'Advisory Action'}: ${aaBy[a].text}`)}">${aaBy[a].year} action</a>`).join(' ')),
+      (l.learn || []).some(learnTitle) ? row('Learn:', learnChips(l.learn)) : '',
+    ].join('');
+    const id = `pai-ca-${esc(x.c.committee)}-${esc(l.letter)}`;
+    return `<li class="pai-ca-li pai-ca-${esc(l.kind)}${hit ? ' pai-hit' : ''}" id="${id}" data-k="${esc(l.kind)}">
+      <span class="pai-ca-lt" aria-hidden="true">${esc(l.letter)}</span>
+      <div class="pai-ca-b">
+        <h3 class="pai-ca-t"><span class="pai-sr">${esc(l.letter)}. </span>${esc(l.title)}</h3>
+        <div class="pai-ca-meta small"><span class="badge pai-ca-kind" tabindex="0" data-tip="${esc(CA_KIND_TIP[l.kind] || '')}">${esc(CA_KIND[l.kind] || l.kind)}</span>${l.why ? ` <span class="ink2">${caText(l.why)}</span>` : ''}</div>
+        ${l.note ? `<p class="pai-ca-note small">${caText(l.note)}</p>` : ''}
+        ${links ? `<div class="pai-ca-links small">${links}</div>` : ''}
+        <p class="pai-ca-src small muted">${esc(CA.title)} p. ${esc(l.page)}</p>
+      </div></li>`;
+  }
+  /** What follows the agenda list: the winter board weekend, the final list, background, Area 65's mock committees, the
+      Conference (dates from the Calendar, as the stepper on the Agenda Items page; each marked done / now / next). */
+  function caNextHTML(t) {
+    const S = steps(), g = (id) => S.find((s) => s.id === id);
+    const TXT = {
+      q1: 'The General Service Board meets at the winter weekend; the trustees’ Conference committee expects the workload (EDW) plan for this Conference then.',
+      final: `GSO sends the final list, with each committee’s items under the workload plan, once it is translated; lines can still move to another committee, and new ones can join.`,
+      bg: 'Background material on every agenda item reaches Conference members in English, French and Spanish; delegates share it with their areas so groups can discuss it.',
+      spring: 'Area 65’s Spring Assembly holds pre-Conference mock committees on the agenda, so the delegate hears the area’s group conscience.',
+      conf: `The Conference committees meet early in Conference week and report their recommendations to the full ${CA_ORD} Conference.`,
+    };
+    const ids = ['q1', 'final', 'bg', 'spring', 'conf'].filter((id) => g(id));
+    if (!ids.length) return '';
+    const nxt = ids.map(g).find((s) => s.start > t);
+    const li = ids.map((id) => {
+      const s = g(id), state = s.end < t ? 'done' : s.start <= t ? 'now' : nxt === s ? 'next' : '';
+      const tag = state === 'done' ? 'done' : state === 'now' ? 'now' : state === 'next' ? cdown(s) : '';
+      return `<li class="pai-om${state === 'done' ? ' held' : ''}"><div class="pai-om-d"><a href="#/calendar/${encodeURIComponent(s.o.key)}" data-tip="${esc(s.os.map((o) => `${o.title}: ${FCR.calendar.when(o)}`).join(' · '))}">${esc(when(s))}</a>${tag ? ` <span class="badge pai-st${state === 'now' || state === 'next' ? ' pai-st-fwd' : ''}">${esc(tag)}</span>` : ''}</div>
+        <div class="pai-om-b"><strong>${esc(s.t)}</strong> · ${esc(s.s)}</div><p>${esc(TXT[id])}</p></li>`;
+    }).join('');
+    return `<section class="pai-sec" aria-labelledby="pai-ca-next-h"><h2 class="section-title" id="pai-ca-next-h">What happens next</h2>
+      <ul class="pai-open">${li}</ul><p class="small muted">Dates from the <a href="#/calendar">Calendar</a>.</p></section>`;
+  }
+  /** Not on this list: proposals still undecided (open_meetings), forwarded items it leaves out (not_listed), and follow-up
+      requests due at this Conference that no line answers. */
+  function caMissingHTML() {
+    const d = derive();
+    const om = OPEN.filter((m) => (m.keys || []).length).map((m) => {
+      const keys = m.keys.filter((k) => byKey[k] && isOpen(byKey[k]));
+      if (!keys.length) return '';
+      const w = omWhen(m);
+      return `<li><strong>${esc(m.by ? ucfirst(byShort(m.by)) : `Held for the ${nth(ORD)} Conference itself`)}</strong> · ${plural(keys.length, 'proposal')}${w.txt ? ` · ${omDate(w)}` : ''}<div class="pai-nums small">${keys.map((k) => itemLink(k)).join(' ')}</div></li>`;
+    }).filter(Boolean);
+    const nl = (CA.not_listed || []).map((x) => `<li>${byKey[x.id] ? itemLink(x.id) : topicLink(x.id) || esc(x.id)}: ${caText(x.note)}</li>`);
+    const yr = CA.year;
+    const loose = REQS.filter((r) => r.committee && r.due && r.due.year === yr && !r.due.during && !(caByReq[r.id] || []).length)
+      .sort((a, b) => (Object.keys(FCR.COMMITTEES).indexOf(a.committee) - Object.keys(FCR.COMMITTEES).indexOf(b.committee)) || String(a.id).localeCompare(String(b.id)));
+    const reqLi = loose.map((r) => `<li><span class="muted">${esc(FCR.cname(r.committee))}:</span> <a href="${reqHref(r.id)}">${esc(r.text)}</a>${stopAfter(r.text)}</li>`);
+    if (!om.length && !nl.length && !reqLi.length) return '';
+    return `<section class="pai-sec" aria-labelledby="pai-ca-miss-h"><h2 class="section-title" id="pai-ca-miss-h">Not on this list (yet)</h2>
+      ${om.length ? `<h3 class="pai-h3">Proposals still undecided</h3><p class="small ink2">In GSO’s ${esc(fmtD(SRC.as_of))} grid ${plural(d.open, 'numbered proposal was', 'numbered proposals were')} still undecided${d.deferred.length ? `, and the ${d.deferred.length} held over from 2025 waited for the Conference itself` : ''}. None is on this ${esc(CA_STAGE)} list; a later grid or the final list shows whether any joins the agenda.</p><ul class="pai-ca-miss">${om.join('')}</ul>` : ''}
+      ${nl.length ? `<h3 class="pai-h3">Forwarded, but not on this list</h3><ul class="pai-ca-miss">${nl.join('')}</ul>` : ''}
+      ${reqLi.length ? `<h3 class="pai-h3">Follow-ups due at the ${esc(CA_ORD)} Conference with no line of their own</h3><p class="small ink2">Reports the ${yr - 1} committees asked to see in ${yr}; some may come under a broader line (Agenda E on Conference improvements).</p><ul class="pai-ca-miss">${reqLi.join('')}</ul>` : ''}
+    </section>`;
+  }
+  function confPage(el, a1, a2) {
+    const t = FCR.calendar ? FCR.calendar.todayStr() : new Date().toISOString().slice(0, 10);
+    // the next cycle, while GSO's proposal form is open (pai.json submit_form): its call to action on the Agenda Items page
+    const fm = FCR.paiForm ? FCR.paiForm(t) : null;
+    const back = `<a href="#/agenda">Proposed Agenda Items →</a>${fm && fm.state === 'open' ? ` · <a href="#/agenda/submit">Next: proposals for the ${esc(nth(fm.conference))} Conference →</a>` : ''}`;
+    if (!CA) { el.innerHTML = `<div class="pai-page"><div class="page-head"><div><h1>${esc(nth(ORD))} Conference agenda</h1><p>${back}</p></div></div>${UI.empty('The Conference agenda is not in this app yet: GSO sends a preliminary list in November, after the fall board weekend.')}</div>`; return; }
+    const d = derive();
+    const cHit = a1 && caCm[String(a1).toUpperCase()] ? String(a1).toUpperCase() : '';
+    const lHit = cHit && a2 ? (caCm[cHit].items || []).find((l) => l.letter.toLowerCase() === String(a2).toLowerCase()) || null : null;
+    const unknown = a1 && !cHit ? `No Conference committee “${a1}” on this agenda.` : cHit && a2 && !lHit ? `No line “${a2}” under ${caCm[cHit].heading}.` : '';
+    const conf = FCR.conference ? FCR.conference(CA.year) : null;
+    const confDates = conf && conf.startDate ? UI.fmtRange(conf.startDate, conf.endDate, 'long') : '';
+    // counts: lines by kind; forwarded proposals on a line; this app's committee guess against the agenda's committee
+    const byKind = {}; CA_LINES.forEach((x) => { byKind[x.l.kind] = (byKind[x.l.kind] || 0) + 1; });
+    const fwdItems = CUR.filter((x) => statusGroup(x) === 'fwd');
+    const onList = fwdItems.filter((x) => caByKey[x.key]);
+    const newLines = CA_LINES.filter((x) => x.l.kind === 'new').length;
+    const guessed = onList.filter((x) => x.conf_committee), guessOk = guessed.filter((x) => x.conf_committee === caByKey[x.key].c.committee).length;
+    const dueYr = REQS.filter((r) => r.committee && r.due && r.due.year === CA.year && !r.due.during);
+    const dueOn = dueYr.filter((r) => (caByReq[r.id] || []).length).length;
+    const stat = (v, l) => `<div class="card stat"><span class="v">${v}</span><span class="l">${l}</span></div>`;
+    const kpis = [
+      stat(num(CA_LINES.length), `lines for the ${CA_CMS.length} Conference committees: ${CA_KINDS.filter((k) => byKind[k]).map((k) => `${byKind[k]} ${CA_KIND_PL[k]}`).join(', ')}`),
+      stat(`${onList.length} of ${fwdItems.length}`, `forwarded proposals are on it, as <a href="#/agenda/forwarded">${plural(newLines, 'line')}</a>${byKind.added ? `; ${byKind.added} more ${byKind.added === 1 ? 'line' : 'lines'} the trustees’ committees added themselves` : ''}`),
+      guessed.length ? stat(`${guessOk} of ${guessed.length}`, `forwarded proposals sit with the committee this app had guessed from the Service Manual’s committee scopes`) : '',
+      dueYr.length ? stat(`${dueOn} of ${dueYr.length}`, `follow-up requests due at the ${esc(CA_ORD)} Conference have a line (<a href="#/actions/pending">pending follow-ups</a>)`) : '',
+    ].filter(Boolean);
+    const chips = CA_CMS.map((c) => `<a class="chip${cHit === c.committee ? ' accent' : ''}" href="${caHref(c.committee)}" data-tip="${esc(`${c.roman}. ${c.heading}: ${plural((c.items || []).length, 'line')}`)}">${esc(FCR.cabbr(c.committee))} <span class="pai-ca-cn">${(c.items || []).length}</span></a>`).join('');
+    const filt = [['', `All ${CA_LINES.length}`]].concat(CA_KINDS.filter((k) => byKind[k]).map((k) => [k, `${ucfirst(CA_KIND_PL[k])} ${byKind[k]}`]))
+      .map(([k, txt]) => `<button type="button" class="chip pai-ca-f" data-kind="${k}" aria-pressed="${k ? 'false' : 'true'}">${esc(txt)}</button>`).join('');
+    const secs = CA_CMS.map((c) => {
+      const its = (c.items || []).map((l) => caLine[l.id]);
+      const kc = {}; its.forEach((x) => { kc[x.l.kind] = (kc[x.l.kind] || 0) + 1; });
+      const cc = FCR.COMMITTEES[c.committee];
+      return `<section class="card pai-ca-c${cHit === c.committee && !lHit ? ' pai-hit' : ''}" id="pai-ca-${esc(c.committee)}" tabindex="-1" aria-labelledby="pai-ca-h-${esc(c.committee)}">
+        <div class="pai-ca-head"><h2 id="pai-ca-h-${esc(c.committee)}"><span class="pai-ca-rn">${esc(c.roman)}.</span> ${esc(c.heading)}</h2>
+          <span class="small muted">${plural(its.length, 'line')}${its.length > 1 ? ` · ${CA_KINDS.filter((k) => kc[k]).map((k) => `${kc[k]} ${CA_KIND_PL[k]}`).join(', ')}` : ''}</span></div>
+        ${cc ? `<p class="small pai-ca-cl"><a href="#/committees/${cYear()}/${esc(c.committee)}">Committee members and chair</a> · <a href="#/actions/committee/${esc(c.committee)}">its Advisory Actions</a>${cc.trustees ? ` · trustees’ counterpart: ${esc(cc.trustees)}` : ''}</p>` : ''}
+        <ol class="pai-ca-list">${its.map((x) => caLineHTML(x, lHit === x.l)).join('')}</ol>
+        <p class="small muted pai-ca-none" hidden>No line of this kind.</p></section>`;
+    }).join('');
+    // a day before GSO sent the list (?today=), or after the final list was due while this is still the preliminary one
+    const fin = CA_STAGE === 'preliminary' ? steps().find((s) => s.id === 'final') : null;
+    const before = t < CA.issued ? `<p class="small pai-asof">You are viewing the app as of ${esc(fmtD(t))}. GSO sent this list on or about ${esc(fmtD(CA.issued))}, after that day.</p>`
+      : fin && fin.end < t ? `<p class="small pai-asof">The final list was due ${esc(when(fin))}; until it is in this app, this page shows the preliminary list of ${esc(caAsOf())}, and some lines may have moved.</p>` : '';
+    el.innerHTML = `<div class="pai-page pai-ca-page">
+      <div class="page-head"><div><h1>${esc(caName())}</h1>
+        <p><strong>${esc(ucfirst(CA_STAGE))} list, as of ${esc(caAsOf())}.</strong> What each of the ${CA_CMS.length} Conference committees takes up at the ${esc(CA_ORD)} Conference${confDates ? ` (${esc(confDates)})` : ''}: its standing business, work carried over from ${CA.year - 1} and the proposals forwarded at the fall board weekend. GSO sends it to Conference members; every line here is in this app’s words, linked to its proposals, follow-ups, Advisory Actions and Learn topics. ${CA_STAGE === 'preliminary' ? 'The final list follows the February board meeting, once translated, and can move or add lines.' : ''} ${back}</p></div></div>
+      ${unknown ? `<p class="callout">${esc(unknown)} Here is the whole agenda.</p>` : ''}${before}
+      <div class="grid g4 pai-kpis">${kpis.join('')}</div>
+      <nav class="flex pai-ca-nav" aria-label="Conference committees on this agenda"><span class="small muted">Committees:</span>${chips}</nav>
+      <div class="flex pai-ca-filter" role="group" aria-label="Show lines of one kind"><span class="small muted">Show:</span>${filt}</div>
+      <p id="pai-ca-live" class="pai-sr" role="status" aria-live="polite"></p>
+      <div class="pai-ca">${secs}</div>
+      ${caNextHTML(t)}
+      ${caMissingHTML()}
+      <div class="small muted pai-srcline"><p>Source: GSO, “${esc(CA.title)}” (${esc(CA_STAGE)} agenda items of the ${esc(CA_ORD)} Conference’s committees, as of ${esc(caAsOf())}${CA.pages ? `, ${CA.pages} pages` : ''}; the file is dated ${esc(fmtD(CA.issued))}). Your copy: ${dlink(CA.drive_url, CA.drive_name || 'Drive copy')}. ${esc(CA.note || '')}</p>
+        <p>Kinds are this app’s reading: “standing” recurs every year or on a set cycle, “from ${CA.year - 1}” was asked for by an earlier Conference, “new proposal” was forwarded this fall and “added by the trustees” was put on by a trustees’ committee itself. Committee order and letters are GSO’s.</p></div>
+    </div>`;
+    // filter by kind: hide the other lines, and a committee with none of that kind says so
+    const live = el.querySelector('#pai-ca-live');
+    el.querySelectorAll('.pai-ca-f').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.kind;
+      el.querySelectorAll('.pai-ca-f').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      let shown = 0;
+      el.querySelectorAll('.pai-ca-c').forEach((s) => {
+        let n = 0;
+        s.querySelectorAll('.pai-ca-li').forEach((li) => { const on = !k || li.dataset.k === k; li.hidden = !on; if (on) n++; });
+        const none = s.querySelector('.pai-ca-none'); if (none) none.hidden = n > 0;
+        s.classList.toggle('pai-ca-empty', !n); shown += n;
+      });
+      if (live) live.textContent = `${plural(shown, 'line')}${k ? ' · ' + CA_KIND_PL[k] : ''}`;
+    }));
+    // a link to the view already showing fires no hashchange: re-run it in place
+    el.querySelector('.pai-ca-page').addEventListener('click', (e) => {
+      const self = e.target.closest('a[href^="#/agenda/conference"]');
+      if (self && self.getAttribute('href') === location.hash && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) {
+        e.preventDefault(); if (UI.hideTip) UI.hideTip();
+        V.agenda(el, location.hash.replace(/^#\/?/, '').split('/').slice(1));
+      }
+    });
+    const target = lHit ? el.querySelector('#pai-ca-' + CSS.escape(cHit) + '-' + CSS.escape(lHit.letter)) : cHit ? el.querySelector('#pai-ca-' + CSS.escape(cHit)) : null;
+    if (target) requestAnimationFrame(() => {
+      target.scrollIntoView({ block: 'start' });
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    });
+    else window.scrollTo(0, 0);
+  }
+
   // ---------- the page ----------
   V.agenda = function (el, args) {
+    if (args && args[0] === 'conference') {
+      const dec = (s) => { try { return decodeURIComponent(s || ''); } catch (e) { return s || ''; } };
+      confPage(el, dec(args[1]), dec(args[2]));
+      return;
+    }
     if (!ITEMS.length) { el.innerHTML = `<div class="page-head"><div><h1>Proposed Agenda Items</h1></div></div>${UI.empty('The proposed agenda items are not loaded.')}`; return; }
     const d = derive();
     const t = FCR.calendar ? FCR.calendar.todayStr() : new Date().toISOString().slice(0, 10);
@@ -997,7 +1312,7 @@
     const tWord = stat(num(CUR.length - d.copies), `distinct wordings; ${plural(d.copies, 'item repeats', 'items repeat')} another${nearN ? ` (${d.copies - nearN} word for word, ${nearN} apart from a word or a typo)` : ' word for word'}`);
     const tLate = stat(`${pct(d.last14, d.dated)}%`, `arrived in the last 14 days before the ${esc(UI.fmtDate(d.deadline, 'day'))} deadline (${d.last14} of ${d.dated})`);
     const kpis = HAS_DEC ? [tTotal,
-      stat(num(d.fwd), `forwarded (${pct(d.fwd, SRC.total)}%) → <a href="#/agenda/forwarded">${plural(d.entries, 'agenda entry', 'agenda entries')}</a>${d.added ? `, counting ${d.added} the trustees’ committees added` : ''}${LAST.total ? `; last cycle ${LAST.forwarded} of ${LAST.total}` : ''}`),
+      stat(num(d.fwd), `forwarded (${pct(d.fwd, SRC.total)}%) → <a href="#/agenda/forwarded">${plural(d.entries, 'agenda entry', 'agenda entries')}</a>${d.added ? `, counting ${d.added} that are not proposals` : ''}${LAST.total ? `; last cycle ${LAST.forwarded} of ${LAST.total}` : ''}`),
       stat(num(d.no), `<a href="#/agenda/status/no">no action</a> (${pct(d.no, SRC.total)}%)${d.handed ? `; for ${d.handed} the report names who takes the idea on` : ''}`),
       stat(num(d.open), `<a href="#/agenda/status/under">still open</a>${openGrid ? ` in the ${esc(fmtD(SRC.as_of))} grid` : ''}${openParts.length ? `: ${esc(openParts.join(', '))}` : ''}${out ? `; ${out} more were withdrawn, superseded or removed before the weekend` : ''}`)]
       : [tTotal, tWord, stat(num(d.under), `under consideration in the ${esc(fmtD(SRC.as_of))} grid; ${out} withdrawn, superseded or removed`), tLate];
@@ -1017,11 +1332,13 @@
       <div class="page-head"><div><h1>Proposed Agenda Items</h1>
         <p>Anyone in A.A. (a member, a group, a district or an area) may propose an item for the General Service Conference’s agenda. Proposals that arrive by ${esc(UI.fmtDate(d.deadline, 'long').replace(/,? \d{4}$/, ''))} go to the next April’s Conference, and later ones to the one after (proposals are welcome all year). The trustees’ committees and boards then decide which go to the Conference. This page explains the ${num(SRC.total)} proposals for the ${esc(nth(ORD))} Conference${confDates ? ` (${esc(confDates)})` : ''} in GSO’s status grid as of ${esc(UI.fmtDate(SRC.as_of, 'long'))}${HAS_DEC ? `, with what the trustees decided at the ${esc(WK.toLowerCase())}` : ''}, in plain words. <a href="#/learn/agenda_path">How an idea becomes an agenda item →</a></p></div></div>
       ${unknown ? `<p class="callout">${esc(unknown)} Here is the whole page.</p>` : ''}
-      <nav class="flex rp-jump" aria-label="On this page"><span class="small muted">On this page:</span>${[['pai-now', 'Where things stand'], ['pai-fwd', 'What goes forward'], ['pai-trends', 'Trends'], ['pai-themes', 'Themes'], ['pai-browse', 'All proposals'], ['pai-last', 'Last year'], ['pai-process', 'How it works']].filter(([id]) => (id !== 'pai-last' || LAST.total) && (id !== 'pai-fwd' || ENTRIES.length)).map(([id, txt]) => `<button type="button" class="chip" data-jump="${id}">${txt}</button>`).join('')}</nav>
+      ${submitHTML(t)}
+      <nav class="flex rp-jump" aria-label="On this page"><span class="small muted">On this page:</span>${[['pai-now', 'Where things stand'], ['pai-fwd', 'What goes forward'], ['pai-trends', 'Trends'], ['pai-themes', 'Themes'], ['pai-browse', 'All proposals'], ['pai-last', 'Last year'], ['pai-process', 'How it works']].filter(([id]) => (id !== 'pai-last' || LAST.total) && (id !== 'pai-fwd' || ENTRIES.length)).map(([id, txt]) => `<button type="button" class="chip" data-jump="${id}">${txt}</button>`).join('')}${CA ? `<a class="chip accent" href="${caHref()}">${esc(caName())} →</a>` : ''}</nav>
 
       <section class="card pai-now" id="pai-now" tabindex="-1" aria-labelledby="pai-now-h"><h2 id="pai-now-h">Where things stand</h2>
         ${S.length ? stepperHTML(S, t) : ''}
         <p class="pai-today"><strong>Today${FCR.asOfOverride ? ` (${esc(fmtD(t))})` : ''}:</strong> ${esc(todayLine(S, t))}</p>
+        ${CA ? `<p class="pai-ca-cta"><a class="btn primary pai-ca-btn" href="${caHref()}">${esc(caName(true))} →</a> <span class="small muted">${plural(CA_LINES.length, 'line')} for the ${CA_CMS.length} Conference committees${t < CA.issued ? `; GSO sent it on or about ${esc(fmtD(CA.issued))}` : ''}</span></p>` : ''}
         ${prev}${stale}
         <p class="small muted">Dates from the <a href="#/calendar">Calendar</a>; select a step for its details. Area 65 steps are this app’s home area.</p>
       </section>
@@ -1060,7 +1377,7 @@
       </section>
 
       ${lastHTML()}
-      ${processHTML()}
+      ${processHTML(t)}
 
       <div class="small muted pai-srcline">
         <p>Source: GSO, “${esc(SRC.title || '')}”, as of ${esc(UI.fmtDate(SRC.as_of, 'long'))}${SRC.pages ? `, ${SRC.pages} pages` : ''} (your copy is in the ${FCR.RAW.drive && FCR.RAW.drive.data_folder ? `<a href="${esc(FCR.RAW.drive.data_folder)}" target="_blank" rel="noopener">Drive data folder ↗</a>` : 'Drive data folder'}: ${dlink(SRC.drive_url, SRC.drive_name || 'the grid')}${SRC.spanish_url ? `; ${dlink(SRC.spanish_url, 'Spanish edition')}` : ''}${PG.as_of ? `; the grid before it, of ${esc(fmtD(PG.as_of))}: ${dlink(PG.drive_url, PG.drive_name || 'Drive copy')}` : ''}${P.previous && P.previous.drive_name ? `; last cycle’s: ${esc(P.previous.drive_name)}` : ''}). ${SRC.note ? esc(SRC.note) : 'Sent to Conference members. Motions are printed there exactly as submitted; the summaries here are this app’s own.'}</p>
@@ -1191,6 +1508,8 @@
     } else if (hitStatus || hitBody) target = el.querySelector('#pai-browse');
     else if (a0 === 'forwarded') target = el.querySelector('#pai-fwd');
     else if (a0 === 'trends' || a0 === 'last' || a0 === 'process') target = el.querySelector('#pai-' + a0);
+    // the call to action for the next Conference's proposals (none on a day viewed before it opens: how proposals travel)
+    else if (a0 === 'submit') target = el.querySelector('#pai-submit') || el.querySelector('#pai-process');
     // A theme's <details> would take its whole open explainer as its name: focus its summary instead (which is focusable
     // already: a tabindex there would take it out of the Tab order).
     if (target) requestAnimationFrame(() => {

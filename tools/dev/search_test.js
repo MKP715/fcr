@@ -8,7 +8,9 @@
      - a few date-dependent checks as of 2027-03-01, 2027-04-14, 2027-04-18 and 2027-09-15 (?today=);
      - the board weekend and agenda-decision checks as of 2026-11-23, after the fall 2026 board weekend (board_meetings.json:
        the weekend, its report cards and key figures) and the Nov 6, 2026 grid (agenda topics, status pages); before the
-       weekend (2026-10-20) it is not in the index.
+       weekend (2026-10-20) it is not in the index;
+     - the Conference agenda's lines as of 2026-12-04, once GSO sent the 77th preliminary agenda (pai.json conference_agenda),
+       and GSO's proposal form for the 78th Conference (pai.json submit_form: "pai form", "smartsheet" -> #/agenda/submit).
    A query is a string, or {q, expand} to run it with that group expanded ("Show N more").
    Each query has expectations on the flattened result list (display order). Prints the failing queries (every query
    with --all) and a per-category table; exits 1 when fewer than 98% of the queries pass. */
@@ -465,6 +467,44 @@ const DATED = {
     ['dated-2026-11', 'item 12', H('#/agenda/item/12', 1)],
     ['dated-2026-11', 'proposal 12', H('#/agenda/item/12', 1)],
   ],
+  '2026-12-04': [   // the 77th Conference's preliminary agenda (pai.json conference_agenda, issued Dec 3, 2026): its lines
+    ['dated-2026-12', 'reserve fund minimum', H('#/agenda/conference/FINANCE/E', 3)],
+    ['dated-2026-12', 'lord\'s prayer', H('#/agenda/conference/ICRF/B', 3), H('#/agenda/topic/lords-prayer-big-meeting-closings', 3)],
+    ['dated-2026-12', 'online area', H('#/agenda/conference/POLICY/D', 3)],
+    ['dated-2026-12', 'linkedin', H('#/agenda/conference/CPC/A', 1)],
+    ['dated-2026-12', 'living sober', H('#/agenda/conference/LITERATURE/d', 3)],
+    ['dated-2026-12', '2031 conference dates', H('#/agenda/conference/POLICY/A', 3)],
+    ['dated-2026-12', 'remote communities kit', H('#/agenda/conference/TREATMENT/C', 1)],
+    ['dated-2026-12', 'censure', H('#/agenda/conference/TRUSTEES/E', 5)],
+    ['dated-2026-12', 'self-support packet', H('#/agenda/conference/FINANCE/A', 3)],
+    ['dated-2026-12', 'preliminary agenda', H('#/agenda/conference', 3)],
+    ['dated-2026-12', 'conference agenda', H('#/agenda/conference', 3)],
+    ['dated-2026-12', 'archives workbook', H('#/agenda/conference/ARCHIVES/A', 3)],
+    // the topics keep their place next to their lines
+    ['dated-2026-12', 'party psa', H('#/agenda/topic/retire-party-psa', 1)],
+    ['dated-2026-12', 'reserve fund', H('#/agenda/topic/reserve-fund-three-month-minimum', 8)],
+    ['dated-2026-12', 'pai 134', H('#/agenda/item/134', 1)],
+    // GSO's proposal form for the 78th Conference (pai.json submit_form, supplied Dec 4, 2026): the Agenda Items page's call
+    // to action, first; "agenda deadline" stays the Calendar's
+    ['dated-2026-12', 'PAI form', H('#/agenda/submit', 1)],
+    ['dated-2026-12', 'submit PAI', H('#/agenda/submit', 1)],
+    ['dated-2026-12', 'submit a proposed agenda item', H('#/agenda/submit', 1)],
+    ['dated-2026-12', 'proposed agenda item form', H('#/agenda/submit', 1)],
+    ['dated-2026-12', 'smartsheet', H('#/agenda/submit', 1)],
+    ['dated-2026-12', 'agenda deadline', G('Calendar'), T(/agenda item deadline for the 78th/i, 1)],
+    ['dated-2026-12', 'proposed agenda items', H('#/agenda', 3)],
+    // ...and in "proposal" words
+    ['dated-2026-12', 'proposal form', H('#/agenda/submit', 1)],
+    ['dated-2026-12', 'submit proposal', H('#/agenda/submit', 1)],
+    ['dated-2026-12', '78th conference proposal', H('#/agenda/submit', 3)],
+    // an agenda line by the label the app prints ("Finance E", "IX E") or a printed term its title rewords
+    ['dated-2026-12', 'finance e', H('#/agenda/conference/FINANCE/E', 1)],
+    ['dated-2026-12', 'ix e', H('#/agenda/conference/REPORT/E', 1)],
+    ['dated-2026-12', 'equitable distribution of workload', H('#/agenda/conference/POLICY/B', 3)],
+    ['dated-2026-12', 'agenda by committee', H('#/agenda/conference', 3)],
+    // ordinals and "publication" fold to the spelled-out words of titles
+    ['dated-2026-12', '5th edition', H('#/calendar/bigbook-5th', 3)],
+  ],
   '2027-03-01': [
     ['dated-2027-03', 'brandy', H(A(65), 1), TD(/Panel 77/, 1)],
     ['dated-2027-03', 'panel 77', T(/^Panel 77$/, 1), H('#/predict/77', 1)],
@@ -486,6 +526,7 @@ const DATED = {
     ['dated-2027-09', 'next conference', NOT(/^77th/)],
     ['dated-2027-09', 'panel 78', H('#/predict/78', 1)],
     ['dated-2027-09', 'agenda deadline', T(/agenda item deadline for the 78th/i, 1)],
+    ['dated-2027-09', 'pai form', H('#/agenda/submit', 1), TD(/due Sep 30, 2027/, 1)],
     ['dated-2027-09', 'southwest regional forum', T(/Southwest Regional Forum/, 1)],
     ['dated-2027-09', 'brandy', H(A(65), 1)],
   ],

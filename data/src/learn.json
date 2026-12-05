@@ -1,5 +1,5 @@
 {
- "source": "The A.A. Service Manual combined with Twelve Concepts for World Service, 2026-2028 edition (BM-31), plus the 2017-2026 Final Conference Reports where cited ('YYYY Final Report, p. N'), the fall 2026 board & committee reports ('Q4 2026 board reports p. N', N = PDF page of the packet; minutes pending approval) and GSO's Nov 6, 2026 PAI status grid. Summaries are paraphrased; quotes are short excerpts with printed page numbers, for personal study. Content audit: 2026-10-20; fall board weekend additions: 2026-11-23.",
+ "source": "The A.A. Service Manual combined with Twelve Concepts for World Service, 2026-2028 edition (BM-31), plus the 2017-2026 Final Conference Reports where cited ('YYYY Final Report, p. N'), the fall 2026 board & committee reports ('Q4 2026 board reports p. N', N = PDF page of the packet; minutes pending approval) and GSO's Nov 6, 2026 PAI status grid, GSO's Box 4-5-9 newsletter for Fall 2026 ('Box 4-5-9, Fall 2026, p. N', printed page) and the 77th Conference's preliminary agenda ('77th GSC preliminary agenda, p. N', PDF page). Summaries are paraphrased; quotes are short excerpts with printed page numbers, for personal study. Content audit: 2026-10-20; fall board weekend additions: 2026-11-23; Box 4-5-9 and preliminary agenda additions: 2026-12-04.",
  "nodes": [
   {
    "id": "fellowship",
@@ -1526,7 +1526,8 @@
     }
    ],
    "app_links": [
-    "timeline"
+    "timeline",
+    "conf_agenda"
    ]
   },
   {
@@ -1603,7 +1604,8 @@
     "Background material for all 13 committees goes out in English, French and Spanish at once in mid/late February (February 17-20, 2026) (2026 Final Report, p. 83).",
     "Equitable Distribution of Workload (EDW): to even out committee workloads an item may go to a committee outside its usual topic. A three-year trial started with the 72nd Conference (2021 Final Report, p. 60), it was adopted in 2024 (2024 Final Report, p. 38), and it is discontinued after the 78th Conference in 2028 (2026 Final Report, p. 39).",
     "Appendix U chart (a broad overview): an idea from a member, GSR, DCM, area committee member, delegate, trustee or GSO/GV staff, often discussed at group, district and area assembly, goes to GSO's Conference coordinator. GSO/GV staff review it and forward it to the appropriate trustees' committee, which may refer it to the appropriate Conference committee. That committee meets in Conference week and presents its recommendations in its report. A recommendation approved after full floor discussion becomes an Advisory Action, binding once the General Service Board approves it (p. 171)",
-    "Fall 2026 in practice: a PAI reaching a trustees' committee could be forwarded as an item, folded into a general topic, given no action with a reason, referred to another trustees' committee or handed to a subcommittee, or held for an interim meeting; PAIs about AAWS or Grapevine operations went to those boards. GSO's grid stresses that these are proposals, not yet the committee agendas (Q4 2026 board reports pp. 3-4, 7, 51-54, 78; Nov 6, 2026 PAI status grid p. 1)."
+    "Fall 2026 in practice: a PAI reaching a trustees' committee could be forwarded as an item, folded into a general topic, given no action with a reason, referred to another trustees' committee or handed to a subcommittee, or held for an interim meeting; PAIs about AAWS or Grapevine operations went to those boards. GSO's grid stresses that these are proposals, not yet the committee agendas (Q4 2026 board reports pp. 3-4, 7, 51-54, 78; Nov 6, 2026 PAI status grid p. 1).",
+    "The 77th Conference's preliminary agenda, printed 'as of November 2026', gives each of the 13 committees its standing items, items carried over from the 76th Conference and the new items forwarded from proposals: 63 lines, 13 of them from this cycle's proposals (for example the first-164-pages Charter topic under Report and Charter, a Reserve Fund minimum under Finance and an online area under Policy/Admissions). The final list, with the EDW distribution, follows the February 2027 board meeting once translated (77th GSC preliminary agenda, pp. 1-4)."
    ],
    "quotes": [
     {
@@ -1622,9 +1624,11 @@
    ],
    "app_links": [
     "agenda",
+    "conf_agenda",
     "timeline",
     "committees",
-    "reports"
+    "reports",
+    "pai_form"
    ],
    "see_also": [
     {
@@ -1926,6 +1930,7 @@
    ],
    "app_links": [
     "committees",
+    "conf_agenda",
     "grid",
     "predict"
    ]
@@ -2310,7 +2315,8 @@
     "Corresponding trustees' committee: Public Information Committee (p. 47).",
     "GSO's Public Information desk sends the yearly Anonymity Letter to the media and forwards anonymity breaks at the level of public media to the area delegates. It also passes invitations from health fairs and schools to local committees and coordinates PSAs for TV, radio and digital platforms such as the AAWS YouTube channel (p. 72).",
     "The March 1, 1941 Saturday Evening Post article put A.A. in the national spotlight: public confidence could swell A.A. and public ill will could stunt it. Over years of trial and error A.A. learned, among other lessons, 100% anonymity at the public level, no lending the name to other causes, no endorsements or alliances, a single purpose, no professionalism, and attraction rather than promotion (p. 101)",
-    "Concept XI: the trustees' Public Information Committee needs professional PR skill, but A.A.'s 'attraction rather than promotion' rules out ordinary sales methods, so it should always include members with long A.A. experience. One big public blunder could cost lives by turning prospects away (pp. C-39, C-65, C-66)."
+    "Concept XI: the trustees' Public Information Committee needs professional PR skill, but A.A.'s 'attraction rather than promotion' rules out ordinary sales methods, so it should always include members with long A.A. experience. One big public blunder could cost lives by turning prospects away (pp. C-39, C-65, C-66).",
+    "By fall 2026 season 2 of GSO’s podcast, “Our Primary Purpose,” was streaming, with new episodes on Tuesdays, in English only; its audio is also on the AAWS YouTube channel (Box 4-5-9, Fall 2026, pp. 10, 13)."
    ],
    "quotes": [
     {
@@ -2581,7 +2587,8 @@
     "Time served after being elected by the board to fill a vacancy between annual meetings does not count toward total service (pp. 138-139)",
     "A vacancy-filler elected by the members serves a three-year term and is eligible for the same number of terms as any other Class A trustee (p. 138)",
     "The board had a nonalcoholic majority of one until the 1966 reorganization (p. 52)",
-    "Besides never having had alcoholism, a Class A trustee must 'express a profound faith' in the recovery program on which A.A. is founded (p. 137)"
+    "Besides never having had alcoholism, a Class A trustee must 'express a profound faith' in the recovery program on which A.A. is founded (p. 137)",
+    "Because Class A trustees need not stay anonymous, they can appear on camera: AAWS's YouTube shorts include interviews with them. Tim M., the Class A trustee elected in 2026, was urged to apply by an A.A. member he knew and a serving Class A trustee (Box 4-5-9, Fall 2026, pp. 4-5, 10)."
    ],
    "quotes": [
     {
@@ -2665,7 +2672,8 @@
     "Elections are electronic since 2021; the 'hat' is still used at the fourth or fifth ballot (2021 Final Report, p. 50).",
     "Southwest (Area 65's region) and Northeast elect at the 77th Conference, April 2027; résumés are due January 1, 2027 (p. 54-55).",
     "To choose a regional trustee candidate, areas typically invite assembly members to say they are interested, and many ask for a service history. The manual suggests reviewing the GSB bylaws and the job's qualifications and responsibilities before selecting (p. 55)",
-    "Under the bylaws, regional trustees give their time mainly in four periods: the three days ending on each of the 1st, 3rd and 4th quarterly board meetings, and the week-long Conference together with the 2nd quarterly meeting on the Saturday after it. They are also expected to advise the board on regional views about policy (p. 137)"
+    "Under the bylaws, regional trustees give their time mainly in four periods: the three days ending on each of the 1st, 3rd and 4th quarterly board meetings, and the week-long Conference together with the 2nd quarterly meeting on the Saturday after it. They are also expected to advise the board on regional views about policy (p. 137)",
+    "GSO's call for 2027 candidates spells out the workload: three board weekends a year (usually Friday to Monday noon), the week-long Conference together with the board’s quarterly meeting held with it (the 2nd under the bylaws), special board meetings, committee and subcommittee video calls (evenings and weekends too), Regional Forums in rotation, perhaps two years on the AAWS or Grapevine board, and frequent invitations from areas and regions. Travel, hotel and meals are reimbursed (Box 4-5-9, Fall 2026, pp. 8-9)."
    ],
    "quotes": [
     {
@@ -2960,6 +2968,7 @@
    "app_links": [
     "weekends",
     "agenda",
+    "conf_agenda",
     "board",
     "calendar"
    ]
@@ -3146,7 +3155,7 @@
     "The World Service Meeting is every two years, alternating between New York and another member country (p. 62)",
     "REDELA is held in the years without a WSM, rotating among member countries (p. 62)",
     "Regional Forums alternate by year: Western Canada, Eastern Canada, Southeast and Pacific in even years; Northeast, East Central, West Central and Southwest in odd years (2026-2027 schedule, 2026 Final Report, p. 98).",
-    "2027 forums: Northeast May 20-23 (Niagara Falls), East Central June 25-27 (Green Bay), West Central September 10-12 (Duluth), Southwest September 30-October 3 (Kansas City, Missouri) (2026 Final Report, p. 98).",
+    "2027 forums (Box 4-5-9, Fall 2026, p. 3; 2026 Final Report, p. 98): Northeast May 21-23 at the Sheraton Niagara Falls, NY (the report prints May 20-23, counting arrival); East Central June 25-27 at the Oneida Hotel, Green Bay, WI; West Central September 10-12 at the Holiday Inn & Suites Duluth Downtown, MN; Southwest October 1-3 at the Embassy Suites by Hilton Kansas City-Intl. Airport, MO (the report prints September 30-October 3).",
     "The 29th World Service Meeting: Lisbon, Portugal, October 4-8, 2026 (2026 Final Report, p. 94). Next International Convention: St. Louis, Missouri, July 4-7, 2030 (2026 Final Report, p. 98).",
     "The World Service Meeting is a forum where delegates from around the world share experience, strength and hope and look for ways to carry the message in any nation and language. It can also express a worldwide group conscience, and it encourages sound service structures (p. 62)",
     "REDELA, the Meeting of the Americas, offers help to A.A.s where no service structure has been set up and gives countries a forum to share experience of sponsorship across borders (p. 62)",
@@ -3472,7 +3481,8 @@
     "The same process applies to audiovisual and digital materials (p. 77)",
     "If the Conference committee does not recommend approval, the item returns to the trustees' committee or Publishing (p. 77)",
     "AAWS Publishing produces Conference-approved items in English, Spanish and French (p. 76)",
-    "Concept XI: the trustees' Literature Committee aims at only the best literature. A paid writer and consultant drafts new material, committee members criticize and amend it, A.A.s test it before release, and nonalcoholic trustees or friends are consulted when it touches medicine or religion (pp. C-39, C-40)."
+    "Concept XI: the trustees' Literature Committee aims at only the best literature. A paid writer and consultant drafts new material, committee members criticize and amend it, A.A.s test it before release, and nonalcoholic trustees or friends are consulted when it touches medicine or religion (pp. C-39, C-40).",
+    "The Big Book's Fifth Edition shows the path in practice: the 2021 Conference asked for new stories that reflect today's members; a trustees' Literature subcommittee studied how the four earlier editions were put together; 26 stories were picked from 2,393 submissions; and the 2026 Conference approved the book with minor editorial changes. Publication is set for February 1, 2027 (Box 4-5-9, Fall 2026, pp. 7, 11)."
    ],
    "quotes": [
     {
@@ -3799,7 +3809,8 @@
     "Gifts made in memory of a deceased member follow the same rules as any other contribution: they are accepted only from A.A. members and groups, and a gift from an individual member is subject to the $7,500 limit (p. 88).",
     "Each group decides by group conscience how much to give and to which service entities. Many areas suggest a formula for splitting contributions, and the pamphlet 'Self-Support: Where Money and Spirituality Mix' covers this in more detail (p. 89). On request, GSO's Finance function supplies self-support packets, group contribution envelopes and birthday envelopes (p. 75), and the GSB supplies Birthday Plan envelopes at no charge (p. 88).",
     "Warranty One: because the board refuses outside contributions and keeps each person's gift to a modest amount, the Conference cannot become dangerously wealthy. The delegates, who control the ultimate supply of service funds, also check anyone seeking too much personal authority (p. C-49).",
-    "Concept XII notes that delegates, committee members and GSRs have found pressure appeals for money unwanted and unneeded in A.A. They simply show what the giver's service dollar does to steer alcoholics to A.A. and keep A.A. united, and the contributions follow (p. C-50)."
+    "Concept XII notes that delegates, committee members and GSRs have found pressure appeals for money unwanted and unneeded in A.A. They simply show what the giver's service dollar does to steer alcoholics to A.A. and keep A.A. united, and the contributions follow (p. C-50).",
+    "GSO’s new contributions platform went live on October 21, 2026: transfers from U.S. and Canadian bank accounts, cards and mobile wallets, gifts in Canadian dollars, easier giving for an area or district, and recurring gifts that can be paused or changed. A member can no longer name a group to be credited for a personal gift (“soft credit”) (Box 4-5-9, Fall 2026, p. 10)."
    ],
    "quotes": [
     {
@@ -4512,10 +4523,10 @@
    "facts": [
     "Regional trustees are elected two regions at a time on a fixed calendar; Northeast and Southwest next elect in 2027 and 2031 (p. 54).",
     "Regional Forums are held in each region every two years (pp. 73, 93): Western Canada, Eastern Canada, Southeast and Pacific in even years; Northeast, East Central, West Central and Southwest in odd years (2026 Final Report, p. 98).",
-    "Next Southwest Regional Forum: September 30-October 3, 2027, Kansas City, Missouri, hosted by Area 39 (2026 Final Report, p. 98). The last one was November 14-16, 2025 in Albuquerque (2026 Final Report, p. 18).",
+    "Next Southwest Regional Forum: Kansas City, Missouri, hosted by Area 39 at the Embassy Suites by Hilton Kansas City-Intl. Airport. GSO's Box 4-5-9 (Fall 2026, p. 3) gives the program days, October 1-3, 2027; the 2026 Final Report (p. 98) prints September 30-October 3, counting the arrival day. The last one was November 14-16, 2025 in Albuquerque (2026 Final Report, p. 18).",
     "Several regions hold annual meetings of past and current delegates and their alternates, to help new delegates prepare for the Conference (p. 30).",
     "SWRDA, the Southwest Region Delegates Assembly: every March in Oklahoma City (March 12-14, 2027) for past delegates, past regional trustees, the current regional trustee and the serving delegates and alternates. It works like a mock Conference (Area 66 and 68 service calendars; NETA Handbook p. 12).",
-    "SWRAASA, the Southwest Regional A.A. Service Assembly: every two years in October, hosted in turn by the region's 11 areas: 2024 Area 65, 2026 Area 67 (October 9-11), 2028 Area 66 (October 13-15) (area websites and flyers). So the Southwest has a regional gathering every fall: SWRAASA in even years, the Regional Forum in odd years.",
+    "SWRAASA, the Southwest Regional A.A. Service Assembly: every two years in October, hosted in turn by the region's 11 areas: 2024 Area 65, 2026 Area 67 (October 9-11), 2028 Area 66 (October 13-15) (area websites and flyers). So the Southwest has a regional gathering every fall: SWRAASA in even years, the Regional Forum in odd years. Other regions hold similar assemblies: Box 4-5-9 (Fall 2026, p. 15) lists WRAASA (Western Canada; Abbotsford, BC, February 5-7, 2027) and, both February 26-28, 2027, CERAASA (Eastern Canada; Saint-Hyacinthe, QC) and NERAASA (Northeast; Tarrytown, NY).",
     "Small-region rule (July 2020): 'the Southwest, West Central, Eastern Canada and Western Canada regions should have no more than one delegate represented on a committee' (2021 Final Report, p. 26). It held at the 2019-2024 Conferences and has been broken a few times since the Panel 75 rebalancing (rosters).",
     "IC/RF has one delegate per region. Since Panel 69 the odd panels have filled the Northeast, East Central, Pacific and Eastern Canada seats and the even panels the other four (rosters).",
     "No area changed region and no area was added between 2017 and 2026: 93 areas in every roster."
@@ -7620,14 +7631,14 @@
   },
   {
    "q": "Where and when is the next Southwest Regional Forum?",
-   "a": "Kansas City, MO, Sept. 30-Oct. 3, 2027",
+   "a": "Kansas City, MO, Oct. 1-3, 2027",
    "wrong": [
     "Albuquerque, NM, Nov. 5-7, 2027",
     "Dallas, TX, Sept. 11-13, 2026",
     "Oklahoma City, OK, March 12-14, 2027"
    ],
-   "page": "98",
-   "source": "2026 Final Report",
+   "page": "3",
+   "source": "Box 4-5-9, Fall 2026",
    "node": "region",
    "mode": "region",
    "region": "SW"
@@ -10888,7 +10899,7 @@
     "On the opening day of the Conference in April",
     "In December, at the committee draw by lot"
    ],
-   "source": "Nov 6, 2026 PAI status grid p. 1; Q4 2026 board reports p. 61",
+   "source": "Nov 6, 2026 PAI status grid p. 1; Q4 2026 board reports p. 61; 77th GSC preliminary agenda p. 1",
    "node": "agenda_path",
    "mode": "rules"
   },
@@ -10974,6 +10985,160 @@
    ],
    "source": "Q4 2026 board reports p. 50",
    "node": "conference",
+   "mode": "reports"
+  },
+  {
+   "q": "GSO's fall 2026 call for trustee candidates says the three regular board weekends a year usually run from when to when?",
+   "a": "Friday to Monday noon",
+   "wrong": [
+    "Saturday morning to Sunday evening",
+    "Thursday evening to Saturday evening",
+    "Monday to Wednesday noon"
+   ],
+   "page": "8",
+   "source": "Box 4-5-9, Fall 2026",
+   "node": "board_weekend",
+   "mode": "reports"
+  },
+  {
+   "q": "Besides the Northeast and Southwest regional trustees, which Class B trustee is chosen at the 77th Conference in April 2027?",
+   "a": "The trustee-at-large/Canada",
+   "wrong": [
+    "The trustee-at-large/U.S.",
+    "The Pacific regional trustee",
+    "A general service trustee for AA Grapevine"
+   ],
+   "page": "8",
+   "source": "Box 4-5-9, Fall 2026",
+   "node": "trustees_at_large",
+   "mode": "reports"
+  },
+  {
+   "q": "An area has chosen its regional trustee candidate. Who sends the candidate's name and contact details to the secretary of the trustees' Nominating Committee?",
+   "a": "The area's Conference delegate",
+   "wrong": [
+    "The candidate's home group GSR",
+    "The serving regional trustee",
+    "The area registrar, with the assembly minutes"
+   ],
+   "source": "Box 4-5-9, Fall 2026, p. 9; Service Manual p. 55",
+   "node": "regional_trustees",
+   "mode": "reports"
+  },
+  {
+   "q": "On what date is the Fifth Edition of Alcoholics Anonymous (the Big Book) due to be published?",
+   "a": "February 1, 2027",
+   "wrong": [
+    "April 11, 2027, the opening day of the 77th Conference",
+    "May 2, 2026, the last day of the 76th Conference",
+    "July 4, 2030, at the International Convention in St. Louis"
+   ],
+   "page": "11",
+   "source": "Box 4-5-9, Fall 2026",
+   "node": "conference_approved_literature",
+   "mode": "reports"
+  },
+  {
+   "q": "What makes up the personal stories in the Big Book's Fifth Edition?",
+   "a": "26 new stories plus 12 kept from the Fourth Edition",
+   "wrong": [
+    "12 new stories plus 26 kept from the Fourth Edition",
+    "42 new stories, with none kept from earlier editions",
+    "All the Fourth Edition stories plus 26 new ones"
+   ],
+   "page": "11",
+   "source": "Box 4-5-9, Fall 2026",
+   "node": "conference_approved_literature",
+   "mode": "reports"
+  },
+  {
+   "q": "How many story submissions did the Big Book's Fifth Edition draw, compared with the Fourth Edition?",
+   "a": "2,393, almost twice the Fourth Edition's 1,200",
+   "wrong": [
+    "About 1,200, the same as for the Fourth Edition",
+    "About 600, half as many as for the Fourth Edition",
+    "About 12,000, ten times the Fourth Edition's 1,200"
+   ],
+   "page": "7",
+   "source": "Box 4-5-9, Fall 2026",
+   "node": "conference_approved_literature",
+   "mode": "reports"
+  },
+  {
+   "q": "Which book, until now available only in print, did AAWS plan to add to the Everything A.A. app in December 2026?",
+   "a": "As Bill Sees It",
+   "wrong": [
+    "Living Sober",
+    "Came to Believe",
+    "Pass It On"
+   ],
+   "source": "Box 4-5-9, Fall 2026, p. 9; Q4 2026 board reports p. 4",
+   "node": "aaws",
+   "mode": "reports"
+  },
+  {
+   "q": "With GSO's new contributions platform (launched October 21, 2026), what can an individual giver no longer do?",
+   "a": "Name a group to be credited for their gift",
+   "wrong": [
+    "Give anonymously, with no name on the record",
+    "Give in Canadian dollars",
+    "Pay with Venmo, PayPal or Apple Pay"
+   ],
+   "page": "10",
+   "source": "Box 4-5-9, Fall 2026",
+   "node": "gso_self_support",
+   "mode": "reports"
+  },
+  {
+   "q": "On the 77th Conference's preliminary agenda, which committee is to discuss expanding the Conference Charter to cover the Big Book's first 164 pages?",
+   "a": "Report and Charter",
+   "wrong": [
+    "Literature",
+    "Policy/Admissions",
+    "Public Information"
+   ],
+   "page": "4",
+   "source": "77th GSC preliminary agenda",
+   "node": "conference_charter",
+   "mode": "reports"
+  },
+  {
+   "q": "Which Conference committee does the 77th Conference's preliminary agenda give PAI 134, a proposed minimum level for the Reserve Fund?",
+   "a": "Finance",
+   "wrong": [
+    "Policy/Admissions",
+    "Trustees",
+    "Report and Charter"
+   ],
+   "page": "2",
+   "source": "77th GSC preliminary agenda",
+   "node": "reserve_fund",
+   "mode": "reports"
+  },
+  {
+   "q": "On the 77th Conference's preliminary agenda, which committee is to discuss a way to set up an online area within the U.S./Canada structure?",
+   "a": "Policy/Admissions",
+   "wrong": [
+    "Report and Charter",
+    "Public Information",
+    "Agenda"
+   ],
+   "page": "3",
+   "source": "77th GSC preliminary agenda",
+   "node": "new_area",
+   "mode": "reports"
+  },
+  {
+   "q": "What three kinds of items does the 77th Conference's preliminary agenda list for each Conference committee?",
+   "a": "Standing items, ongoing items from the last Conference, and newly forwarded items",
+   "wrong": [
+    "Proposals received, proposals given no action, and proposals still awaiting a decision",
+    "Floor actions, minority opinions and Advisory Actions up for reconsideration",
+    "Board recommendations, staff reports and corrections to the last Final Report"
+   ],
+   "page": "1",
+   "source": "77th GSC preliminary agenda",
+   "node": "agenda_path",
    "mode": "reports"
   }
  ],
@@ -12269,7 +12434,7 @@
   },
   {
    "when": "Early February, after the winter board meeting",
-   "what": "The final list of agenda items for each Conference committee becomes available (Nov 6, 2026 PAI status grid p. 1).",
+   "what": "The final list of agenda items for each Conference committee becomes available (Nov 6, 2026 PAI status grid p. 1; 77th GSC preliminary agenda p. 1).",
    "page": ""
   },
   {
@@ -12583,6 +12748,11 @@
    "page": ""
   },
   {
+   "when": "November–early December (after the fall board weekend)",
+   "what": "GSO’s preliminary agenda lists each Conference committee’s standing items, work carried over from the last Conference and newly forwarded items; the 77th Conference’s, as of November, is dated Dec 3, 2026 (77th GSC preliminary agenda p. 1).",
+   "page": ""
+  },
+  {
    "when": "After a new area committee is elected",
    "what": "The outgoing delegate sends GSO contact information for all incoming area officers and committee chairs. It goes into GSO's database, which the area registrar can also use.",
    "page": "32"
@@ -12656,7 +12826,8 @@
   "quiz": "91 original questions checked: 1 outdated answer replaced (chairs' January board weekend; the 77th Conference's chairs attend the Oct/Nov 2026 weekend, 2026 Final Report p. 49), 1 duplicate replaced, 1 node link and 2 page references fixed. 29 questions added (Final Reports and Service Manual).",
   "glossary": "150 terms checked; 15 near-duplicates merged into their partner (GVR, RLV, Quorum x3, World Service Meeting, Going to the hat, General Warranties, Regular Contribution Plan / Birthday Plan, Intergroup liaison, Committee consideration, LCM, Conference-approved literature, General service(s), Advisory Action, AAWS vs. GSO); 9 terms added; 144 terms.",
   "nodes": "98 nodes checked; outdated items fixed (committee chairs' board weekend, 12 vs 13 GSO staff assignments, IC/RF at 7 members in 2024-25, committee-draw history, PAI deadline); GSO street address, an e-mail address and a nonmember's full name removed; 3 nodes added (Conference Delegate Chair, Regions, Recent Changes); 101 nodes.",
-  "quiz_longest_answer": "Method: a question counts when its correct answer is strictly longer, in characters, than each of its three wrong choices (ties do not count); the share must stay at or below 40%. 2026-11-23: 152 of 409 (37.2%); before the fall board weekend additions 152 of 394 (38.6%).",
-  "board_weekend_2026_11": "2026-11-23: added from the fall 2026 board & committee reports (80 PDF pages) and the Nov 6, 2026 PAI status grid, each checked against the packet page, the grid and the Service Manual text: node board_weekend (under gsb), one fact each on 7 nodes, 3 service-year lines, 11 glossary terms, 4 glossary terms extended (old text kept), 15 quiz questions (0 with the longest answer). Own words: no run of 10 or more words matches the packet, the grid or the manual; no person or group is named."
+  "quiz_longest_answer": "Method: a question counts when its correct answer is strictly longer, in characters, than each of its three wrong choices (ties do not count); the share must stay at or below 40%. 2026-12-04: 151 of 421 (35.9%); 2026-11-23: 152 of 409 (37.2%); before the fall board weekend additions 152 of 394 (38.6%).",
+  "board_weekend_2026_11": "2026-11-23: added from the fall 2026 board & committee reports (80 PDF pages) and the Nov 6, 2026 PAI status grid, each checked against the packet page, the grid and the Service Manual text: node board_weekend (under gsb), one fact each on 7 nodes, 3 service-year lines, 11 glossary terms, 4 glossary terms extended (old text kept), 15 quiz questions (0 with the longest answer). Own words: no run of 10 or more words matches the packet, the grid or the manual; no person or group is named.",
+  "box459_prelim_2026_12": "2026-12-04: added from Box 4-5-9 Fall 2026 (15 pages) and the 77th GSC preliminary agenda (5 pages), each fact checked against the printed page: 2 forum facts rewritten (program days and hotels; the 2026 Final Report prints the arrival-day dates), 4 facts added and 1 extended, the next-Southwest-Forum quiz answer updated (Oct. 1-3, 2027), 12 quiz questions added (8 from Box 4-5-9, 4 from the preliminary agenda; 0 with the longest answer). Own words: no run of 10 or more words matches either source; people named only as First L. Review fixes the same day: the regional-trustee workload fact now ties the Conference to the board meeting held with it (the 2nd quarterly), not the 4th; a duplicate final-list question replaced by one on the agenda's three kinds of items; a cycle line for the preliminary agenda; facts on the new contributions platform (soft credit) and the GSO podcast."
  }
 }

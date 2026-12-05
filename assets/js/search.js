@@ -8,7 +8,10 @@
      "proposal 38" find one by number, an exact name that ranks above titles carrying the number; a bare "38" only weakly
      so Area 38 comes first; each item also by its status words, the reviewing body's reason and the agenda topic it
      went into), the agenda topics of the next Conference (pai.json agenda_topics ->
-     #/agenda/topic/<id>), the board weekends (FCR.RAW.boardMeetings, once a weekend has ended by FCR.today(): the weekend
+     #/agenda/topic/<id>), the lines of the Conference agenda (pai.json conference_agenda, once sent by FCR.today():
+     "Finance E · …" -> #/agenda/conference/<COMMITTEE>/<letter>, and the page #/agenda/conference), GSO's proposal form for
+     the next Conference (pai.json submit_form via FCR.paiForm, from the day after the Conference before closed its list:
+     "pai form", "submit pai", "smartsheet" -> #/agenda/submit, the call to action), the board weekends (FCR.RAW.boardMeetings, once a weekend has ended by FCR.today(): the weekend
      -> #/weekends/<id>, each report card -> #/weekends/<id>/<report id>, each key figure -> its report card), the app's
      pages and Predict deep links.
    Text is folded (accents, punctuation, '&' -> 'and', 4-5-9 -> 459, Concept XII -> concept 12); every query word must
@@ -63,7 +66,10 @@
   const SYN = { inverted: ['upside'], ne: ['northeast'], nw: ['northwest'], se: ['southeast'], sw: ['southwest'], intl: ['international'],
     int: ['international'], board: ['gsb'], deadline: ['due', 'closes', 'close'], due: ['deadline'], chairman: ['chair'], chairwoman: ['chair'],
     chairperson: ['chair'], chairs: ['chair'], meeting: ['meetings'], vicechairperson: ['vicechair'], forums: ['forum'], conferences: ['conference'],
-    weekends: ['weekend'], trustees: ['trustee'], delegates: ['delegate'], gsc: ['conference'] };
+    weekends: ['weekend'], trustees: ['trustee'], delegates: ['delegate'], gsc: ['conference'],
+    // "5th edition" finds the Fifth Edition (titles spell ordinals out); "publication date" finds "published"
+    '1st': ['first'], '2nd': ['second'], '3rd': ['third'], '4th': ['fourth'], '5th': ['fifth'], '6th': ['sixth'], '7th': ['seventh'],
+    '8th': ['eighth'], '9th': ['ninth'], '10th': ['tenth'], publication: ['published', 'publish'] };
   // Nicknames, tried on names only.
   const NICK = {};
   [['robert', 'bob', 'rob', 'bobby'], ['william', 'bill', 'will', 'billy'], ['james', 'jim', 'jimmy', 'jamie'], ['thomas', 'tom', 'tommy'],
@@ -502,19 +508,47 @@
     // a 'reference' entry is a note, not an agenda item: it opens the forwarded section. Its title and kind words weigh
     // 0.7 (an item title 0.6, still no strong hit), its title counts as its name, and it has a small prior over its member
     // proposals (0.08 vs -0.02), so "general topic charter" and "charter" show the topic before its 41 proposals.
-    const TOPIC_CHIP = { item: 'agenda item', general_topic: 'general topic', added: 'added', reference: 'note' };
+    const TOPIC_CHIP = { item: 'agenda item', general_topic: 'general topic', added: 'added', ongoing: 'ongoing', reference: 'note' };
     const TOPIC_WORDS = { item: 'forwarded agenda item topic', general_topic: 'general topic forwarded agenda consolidated', added: 'added agenda item topic trustees', reference: 'note sharing session' };
+    // the Conference agenda (pai.json conference_agenda), once GSO has sent it by FCR.today() (its issued date)
+    const CA = PAI.conference_agenda;
+    const caOn = !!(CA && (CA.committees || []).length && CA.issued && (C && C.todayStr ? C.todayStr() : '9999') >= CA.issued);
+    // an 'added' entry the Conference agenda lists as ongoing work (the P-13 revision) was asked for by an earlier Conference
+    const ongoingTopic = new Set();
+    if (caOn) CA.committees.forEach((c) => (c.items || []).forEach((l) => { if (l.topic && l.kind === 'ongoing') ongoingTopic.add(l.topic); }));
     (PAI.agenda_topics || []).forEach((t) => {
       const n = (t.keys || []).length, cid = t.to_committee && FCR.COMMITTEES[t.to_committee] ? t.to_committee : null;
       const cm = cid ? `Conference Committee on ${FCR.COMMITTEES[cid].name}${t.to_provisional ? ' (provisional routing)' : ''}` : '';
       const what = t.kind === 'general_topic' ? `${n} proposals in one general topic` : t.kind === 'item' ? `${n} proposal${n === 1 ? '' : 's'}`
-        : t.kind === 'added' ? `added by the ${bodyName(t.by)}` : 'a note, not an agenda item';
-      out.push(entry({ g: 'Agenda items', type: 'pai-topic', chip: TOPIC_CHIP[t.kind] || 'topic', t: t.title, d: `${what}${cm ? ' · ' + cm : ''} · ${clip(t.summary, 100)}`,
+        : t.kind === 'added' ? (ongoingTopic.has(t.id) ? 'ongoing work from an earlier Conference' : `added by the ${bodyName(t.by)}`) : 'a note, not an agenda item';
+      out.push(entry({ g: 'Agenda items', type: 'pai-topic', chip: TOPIC_CHIP[ongoingTopic.has(t.id) ? 'ongoing' : t.kind] || 'topic', t: t.title, d: `${what}${cm ? ' · ' + cm : ''} · ${clip(t.summary, 100)}`,
         href: `#/agenda/topic/${encodeURIComponent(t.id)}`, prior: 0.08, names: [t.title], noCompact: true,   // a reference note opens and highlights the same way
         f: [[expand(t.title), 0.7], [toks(TOPIC_WORDS[t.kind] || 'topic'), 0.7],
           [expand([cid ? FCR.COMMITTEES[cid].name : t.to_text || ''].concat((t.themes || []).map((id) => (paiTheme[id] || {}).name)).join(' ')), 0.5],
           [expand([t.summary, t.why, t.note, bodyName(t.by)].join(' ')), 0.3]] }));
     });
+    // the Conference agenda (pai.json conference_agenda), once GSO has sent it by FCR.today(): one row per printed line,
+    // opening that line on the agenda page (#/agenda/conference/<COMMITTEE>/<letter>). Its title weighs 0.7 like a topic's
+    // (no strong hit for one word), the committee and kind words 0.5, why / note / its topic's text 0.3; a prior below the
+    // topics' (0.05 vs 0.08), so a topic and its line sit together with the topic first. Its labels as the app prints them
+    // ("Finance E", "IX E", "F E") are names too, and a line's optional `keywords` (the printed agenda's own terms, e.g.
+    // "equitable distribution workload") weigh 0.5.
+    if (caOn) {
+      const stage = CA.stage || 'preliminary', ordC = FCR.ordinal(CA.conference);
+      const KIND = { standing: 'standing', ongoing: `from ${CA.year - 1}`, new: 'new proposal', added: 'added by the trustees' };
+      const KW = { standing: 'standing yearly annual review', ongoing: 'ongoing progress report carried over', new: 'new proposal forwarded pai', added: 'added trustees' };
+      const tpBy = {}; (PAI.agenda_topics || []).forEach((t) => { tpBy[t.id] = t; });
+      CA.committees.forEach((c) => (c.items || []).forEach((l) => {
+        const cname = FCR.COMMITTEES[c.committee] ? FCR.COMMITTEES[c.committee].name : c.heading, tp = l.topic ? tpBy[l.topic] : null;
+        const abbr = FCR.cabbr ? FCR.cabbr(c.committee) : c.committee;
+        out.push(entry({ g: 'Agenda items', type: 'agenda-line', chip: 'agenda line', t: `${c.heading} ${l.letter} · ${l.title}`,
+          d: `${ordC} Conference ${stage} agenda, ${c.roman}. ${c.heading} · ${KIND[l.kind] || l.kind}${l.note || l.why ? ' · ' + clip(l.note || l.why, 90) : ''}`,
+          href: `#/agenda/conference/${encodeURIComponent(c.committee)}/${encodeURIComponent(l.letter)}`, prior: 0.05,
+          names: [l.title, `${c.heading} ${l.letter}`, `${cname} ${l.letter}`, `${c.roman} ${l.letter}`, `${abbr} ${l.letter}`], noCompact: true,
+          f: [[expand(l.title), 0.7], [expand(`${cname} ${c.heading}`), 0.5], [toks(`agenda line ${stage} ${KW[l.kind] || ''}`), 0.5],
+            [toks(`${l.letter} ${c.roman}`), 0.6], [expand(l.keywords || ''), 0.5], [expand([l.why, l.note, tp ? tp.title : '', tp ? tp.summary : ''].join(' ')), 0.3]] }));
+      }));
+    }
     (PAI.themes || []).forEach((t) => {
       const n = (PAI.items || []).filter((x) => (x.themes || []).includes(t.id)).length;
       const tt = expand(t.name);
@@ -587,6 +621,32 @@
         ['Agenda items still open', '#/agenda/status/under', 'agenda items proposed pai still open under consideration pending interim meeting', 'Proposals not decided yet: interim meetings and referrals'],
       ] : [])
       .forEach(([t, href, words, d]) => out.push(entry({ g: 'Pages', type: 'page', chip: 'page', t, d: d || 'Open the ' + t + ' page', href, prior: -0.1, names: [t], f: [[toks(t + ' ' + words), 0.8]] })));
+    // the Conference agenda page, once GSO has sent the list (FCR.today() on or after its issued date): "conference agenda",
+    // "77th conference agenda" and "<stage> agenda" are its exact names
+    if (caOn) {
+      const st = CA.stage || 'preliminary', o = FCR.ordinal(CA.conference), t = `${o} Conference agenda (${st})`;
+      out.push(entry({ g: 'Pages', type: 'page', chip: 'page', t, d: `What each Conference committee takes up at the ${o} Conference, line by line`, href: '#/agenda/conference', prior: -0.1,
+        names: [t, 'conference agenda', `${o} conference agenda`, `${st} agenda`, `agenda ${o}`, `agenda ${o} conference`, `${st} agenda ${o}`, 'committee agenda',
+          'agenda by committee', 'agenda by committees', `${CA.year} conference agenda`, `conference agenda ${CA.year}`, `what is on the ${o} conference agenda`],
+        f: [[toks(`${t} conference agenda ${st} final committee committees lines standing ongoing new items ${o} ${CA.year}`), 0.8]] }));
+    }
+    // GSO's online proposal form for the next Conference (pai.json submit_form via FCR.paiForm), from the day after the
+    // Conference before closed its list: it opens the Agenda Items page's call to action (#/agenda/submit), which links the
+    // form with its deadline and Area 65's usual route, or says the cutoff has passed. Its exact names are what people type
+    // ("pai form", "submit pai", "proposed agenda item form", "smartsheet"); no 'deadline' word, so "agenda deadline" stays
+    // the Calendar's
+    const PF = FCR.paiForm ? FCR.paiForm(C && C.todayStr ? C.todayStr() : undefined) : null;
+    if (PF && PF.state !== 'early') {
+      const o = FCR.ordinal(PF.conference), open = PF.state === 'open', due = `${fmtRange(PF.deadline, PF.deadline)}${PF.time ? ', ' + PF.time : ''}`;
+      out.push(entry({ g: 'Agenda items', type: 'pai-form', chip: open ? 'form' : 'form closed', t: `Submit a proposed agenda item (PAI form) for the ${o} Conference (${PF.year})`,
+        d: open ? `GSO’s online form, due ${due}${PF.expected ? ' (expected)' : ''}; the Agenda Items page links it, with Area 65’s usual route`
+          : `The ${o} Conference’s cutoff (${due}) has passed; ask your area delegate for the next form`,
+        href: '#/agenda/submit', prior: 0.1, noCompact: true,
+        names: ['pai form', 'submit pai', 'submit a pai', 'submit a proposed agenda item', 'proposed agenda item form', 'pai submission form', 'smartsheet',
+          'proposal form', 'submit a proposal', 'submit proposal', 'send a proposal', `${o} conference proposal`, 'how to submit an agenda item'],
+        f: [[toks('submit submission send propose proposal proposals form pai smartsheet online'), 0.9], [expand('proposed agenda item'), 0.7], [toks(`${o} ${PF.year}`), 0.5],
+          [toks('conference gso idea how'), 0.4]] }));
+    }
     return out;
   }
 

@@ -302,6 +302,21 @@
   const asOfParam = (() => { try { const m = /[?&]today=(\d{4})-(\d{2})-(\d{2})/.exec(window.location.search || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3], 12) : null; } catch (e) { return null; } })();
   FCR.asOfOverride = asOfParam;
   FCR.today = () => (asOfParam ? new Date(asOfParam) : new Date());
+  /** GSO's online form for proposing an agenda item (pai.json submit_form, user-supplied: the one place its URL is kept), as
+      of the ISO day t (default FCR.today(), so ?today= works): {conference, year, url, deadline, time, expected, note,
+      deadlineNote, prev (the deadline a year earlier), state} or null. state: 'open' from the day after prev through the
+      deadline day (proposals count until its 11:59 pm); 'closed' after the deadline (the calls to action drop the link and
+      point to the area delegate for the next form); 'early' on or before prev (proposals then still went to the Conference
+      before, so the form is not offered). */
+  FCR.paiForm = function (t) {
+    const f = (RAW.pai || {}).submit_form;
+    if (!f || !f.url || !/^\d{4}-\d\d-\d\d$/.test(f.deadline || '')) return null;
+    const d = FCR.today(), p2 = (n) => String(n).padStart(2, '0');
+    const day = t || `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+    const prev = `${+f.deadline.slice(0, 4) - 1}${f.deadline.slice(4)}`;
+    return { conference: f.conference, year: f.year, url: f.url, deadline: f.deadline, time: f.deadline_time || '', expected: !!f.deadline_expected,
+      note: f.note || '', deadlineNote: f.deadline_note || '', prev, state: day > f.deadline ? 'closed' : day > prev ? 'open' : 'early' };
+  };
   const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0);
   FCR.cycle = function (now) {
     now = now || FCR.today();

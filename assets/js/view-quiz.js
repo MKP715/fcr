@@ -1,7 +1,9 @@
-/* Quiz view: the Learn question bank (Service Manual, Final Reports, board reports; page-cited) plus questions generated
+/* Quiz view: the Learn question bank (Service Manual, Final Reports, board reports, Box 4-5-9, the Conference agenda;
+   page-cited) plus questions generated
    from the rosters, the committee-draw history, the calendar and data/src/quiz_gen.json (Which Concept? / Which committee
    does this?). A bank question's `mode` picks its deck: none or 'manual' = Service Manual, 'reports' = Reports & board
-   weekends (cites a Final Report, the board reports or a PAI grid), 'rules' = Draw rules & calendar, 'region' (+ region)
+   weekends (cites a Final Report, the board reports, a PAI grid, GSO's Box 4-5-9 newsletter or the next Conference's
+   agenda, pai.json conference_agenda), 'rules' = Draw rules & calendar, 'region' (+ region)
    = My region and that region's Draw rules deck; All takes every bank question except other regions'. Questions are
    dealt like a shuffled deck (no repeats until the deck is used up); a missed question comes back a few cards later.
    Keys: 1-4 answer, N or Enter next.
@@ -14,6 +16,10 @@
 
   const MODES = [['all', 'All'], ['manual', 'Service Manual'], ['reports', 'Reports & board weekends'], ['concepts', 'Which Concept?'], ['committees', 'Which committee?'], ['people', 'People & committees'], ['region', 'My region'], ['rules', 'Draw rules & calendar']];
   const SMALL = ['SW', 'WC', 'ECAN', 'WCAN']; // July 2020 small-region rule (2021 Final Report, p. 26)
+  // the Conference agenda the Reports deck may cite (pai.json conference_agenda): "77th Conference’s preliminary agenda"
+  const CA = ((FCR.RAW && FCR.RAW.pai) || {}).conference_agenda || null;
+  const CA_NAME = CA ? `${FCR.ordinal(CA.conference)} Conference’s ${CA.stage || 'preliminary'} agenda` : 'next Conference’s agenda';
+  const CA_PAGE = CA ? `${FCR.ordinal(CA.conference)} Conference agenda` : 'Conference agenda';
   const hash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const full = (c) => (FCR.COMMITTEES[c] || { name: c }).name;
@@ -299,11 +305,11 @@
     function render(card) {
       const st = getDecks()[key] || {};
       const left = (st.queue || []).length, missed = (st.missed || []).length;
-      el.innerHTML = `<div class="page-head"><div><h1>Quiz yourself</h1><p>Questions from the Service Manual, the Final Reports and the fall 2026 board reports (with page numbers; “Q4 2026 board reports p. N” is page N of the PDF packet), the rosters, the committee-draw history and the calendar. Each deck is shuffled: no repeats until you've seen it all, and missed questions come back.</p></div></div>
+      el.innerHTML = `<div class="page-head"><div><h1>Quiz yourself</h1><p>Questions from the Service Manual, the Final Reports, the fall 2026 board reports (with page numbers; “Q4 2026 board reports p. N” is page N of the PDF packet), GSO’s Box 4-5-9 newsletter and the ${esc(CA_NAME)}, the rosters, the committee-draw history and the calendar. Each deck is shuffled: no repeats until you've seen it all, and missed questions come back.</p></div></div>
         <div class="qz-bar"><div class="seg" id="qz-mode" role="group" aria-label="Question set">${MODES.map(([k, l]) => `<button data-m="${k}" class="${mode === k ? 'on' : ''}" aria-pressed="${mode === k}">${l}${k === 'region' ? ` (${esc(FCR.regionName(rid))})` : ''}</button>`).join('')}</div>
           <span class="spacer"></span><span id="qz-score" aria-live="polite">Score <strong>${score.right}/${score.total}</strong> · streak ${score.streak}</span><button class="btn" id="qz-reset">Reset score</button></div>
         ${mode === 'node' ? `<div class="callout qz-node">Quiz on <strong>${esc(node ? node.title : nodeId)}</strong> · <a href="#/learn/${esc(nodeId)}">back to Learn</a> · <a href="#/quiz/all">all questions</a></div>` : ''}
-        ${mode === 'reports' ? `<div class="qz-meta small muted"><span>Questions cited to the fall 2026 board weekend (the trustees’ committee and board reports, and GSO’s status grid of proposed agenda items) and to the Final Reports. Report questions on the Conference’s rules, dates and committee draw are in <a href="#/quiz/rules">Draw rules &amp; calendar</a>, and those on your region in <a href="#/quiz/region">My region</a>. <a href="#/weekends">Board Weekends</a> · <a href="#/agenda">Agenda Items</a></span></div>` : ''}
+        ${mode === 'reports' ? `<div class="qz-meta small muted"><span>Questions cited to the Final Reports, to the fall 2026 board weekend (the trustees’ committee and board reports, and GSO’s status grid of proposed agenda items), to GSO’s Box 4-5-9 newsletter (Fall 2026) and to the ${esc(CA_NAME)}. Report questions on the Conference’s rules, dates and committee draw are in <a href="#/quiz/rules">Draw rules &amp; calendar</a>, and those on your region in <a href="#/quiz/region">My region</a>. <a href="#/weekends">Board Weekends</a> · <a href="#/agenda">Agenda Items</a>${CA ? ` · <a href="#/agenda/conference">${esc(CA_PAGE)}</a>` : ''}</span></div>` : ''}
         ${mode === 'concepts' ? `<div class="qz-meta small muted"><span>Each card puts an idea from the Twelve Concepts in our own words: name the Concept it belongs to. <a href="#/learn/concepts">The Concepts on Learn</a></span></div>` : ''}
         ${mode === 'committees' ? `<div class="qz-meta small muted"><span>Each card gives a duty from the Service Manual (Conference committees pp. 46–48, trustees’ committees pp. 58–60): name the committee. <a href="#/learn/conf_committees">Conference committees</a> · <a href="#/learn/trustees_committees">Trustees’ committees</a></span></div>` : ''}
         ${mode === 'region' ? `<div class="qz-meta small"><label for="qz-area">Your area</label><select id="qz-area">${FCR.areaList.map((a) => `<option value="${a.n}" ${a.n === myArea() ? 'selected' : ''}>${esc(FCR.areaLabel(a.n))}</option>`).join('')}</select><span class="muted">sets the region (also used on Today)</span></div>` : ''}

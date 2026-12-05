@@ -138,9 +138,9 @@
         const a1 = dec(args[1]), r = a1 ? (m.reports || []).find((x) => x.id === a1) : null;
         return r ? `${r.name} · ${m.title}` : `${m.title} · ${tab}`;
       }
-      case 'actions': {   // V.actions: /pending, /year/<YYYY>, /committee/<ID or section number>, /item/<id>
+      case 'actions': {   // V.actions: /pending, /request/<followups.json id>, /year/<YYYY>, /committee/<ID or section number>, /item/<id>
         const a1 = dec(args[1]);
-        if (a0 === 'pending') return 'Pending follow-ups · Advisory Actions';
+        if (a0 === 'pending' || a0 === 'request') return 'Pending follow-ups · Advisory Actions';
         const AA = (FCR.RAW && FCR.RAW.advisoryActions) || {}, ys = (AA.actions || []).map((x) => x.year);
         const it = a0 === 'item' && a1 ? (AA.actions || []).find((x) => x.id === a1) : null;   // the page shows that action's year
         if (it) return `${it.year} · Advisory Actions`;
@@ -149,11 +149,17 @@
         const s = a0 === 'committee' && a1 ? (AA.sections || []).find((x) => x.committee === a1.toUpperCase() || String(x.sid) === a1) : null;
         return s ? `${s.name} · Advisory Actions` : 'Advisory Actions';
       }
-      case 'agenda': {   // V.agenda (view-pai.js): /item/<key>, /theme/<id>, /topic/<id>, /status/<group>, /body/<key>, /forwarded, /trends, /last, /process; an unknown value is the plain page
+      case 'agenda': {   // V.agenda (view-pai.js): /item/<key>, /theme/<id>, /topic/<id>, /status/<group>, /body/<key>, /forwarded, /trends, /last, /process, /submit; /conference[/<COMMITTEE>[/<letter>]] (the Conference agenda page); an unknown value is the plain page
         const P = (FCR.RAW && FCR.RAW.pai) || {}, a1 = dec(args[1]), tab = TAB_LABEL.agenda || 'Agenda Items';
+        if (a0 === 'conference') {   // view-pai.js confPage: a committee of the agenda (any case), else the whole agenda
+          const CA = P.conference_agenda, cm = CA && (CA.committees || []).find((x) => x.committee === UPPER(a1));
+          const base = CA ? `${FCR.ordinal(CA.conference)} Conference agenda` : tab;
+          return cm ? `${cm.heading} · ${base}` : base;
+        }
         const SECT = { trends: 'Trends', process: 'How a proposal travels' };
         if (P.last && P.last.total) SECT.last = 'Last year';   // the section shows only with last cycle's figures
         if ((P.agenda_topics || []).some((x) => x.kind !== 'reference')) SECT.forwarded = 'Forwarded';   // "What goes to the Conference"
+        if (P.submit_form) SECT.submit = 'Submit a proposal';   // the call to action for GSO's proposal form
         if (own(SECT, a0)) return `${SECT[a0]} · ${tab}`;
         const it = a0 === 'item' && a1 ? (P.items || []).find((x) => x.key === a1) : null;
         // an item deferred from an earlier cycle (key '2025-7') names the year it was sent in

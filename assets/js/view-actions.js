@@ -1,6 +1,8 @@
-/* Advisory Actions page (#/actions[/pending | /committee/<ID or section number> | /year/<YYYY> | /item/<id>]).
+/* Advisory Actions page (#/actions[/pending | /request/<id> | /committee/<ID or section number> | /year/<YYYY> | /item/<id>]).
    /item/<id> (e.g. p3139; linked from the Agenda Items page) shows that action's year with its row highlighted and
-   focused; an unknown id gives the plain page.
+   focused; /request/<id> (a followups.json request, e.g. r26-10; linked from the Conference agenda page) highlights and
+   focuses that request among the follow-ups (opening "Fell due recently" when it is there); an unknown id gives the plain
+   page (a request at its pending follow-ups).
    Data: data/src/advisory_actions.json → FCR.RAW.advisoryActions — an index of GSO item M-39, "Advisory Actions of the
    General Service Conference of Alcoholics Anonymous 1951–2026": {source, sections:[{sid, name, committee, kind, page}],
    actions:[{id, year, sec, page, text (a summary in our own words), floor?, noaction? (recorded but not adopted),
@@ -10,7 +12,10 @@
    done|progress|update, text, cite, also?}] noted before it falls due), outcomes (what became of one), action_progress
    ([{action, date, status, text, cite, also?}]: the same for an Advisory Action's follow-up)}. A progress note shows from its
    date on, under its follow-up ("Reported at the fall 2026 board weekend: …", linking #/weekends/<id> when board_meetings.json
-   has that weekend).
+   has that weekend; "News in GSO’s Box 4-5-9, Fall 2026 ↗: …" for a newsletter cite, linking the issue's public copy from
+   drive.json docs). A follow-up due at the Conference whose agenda is loaded (FCR.confAgenda, view-pai.js: a request
+   or Advisory Action a line of pai.json conference_agenda answers) names that line: "On the 77th preliminary agenda:
+   Finance B", linking #/agenda/conference/<COMMITTEE>/<letter> (from the day GSO sent the list: FCR.confAgenda.on).
    The repo is public, so it keeps no original wording; every row links to its page of the PDF on aa.org.
    Top of the page: everything dated after today (Advisory Action follow-ups and committee requests) so none is missed,
    then the ones that fell due at the last Conference and what became of them. Below: browse and search every action.
@@ -66,6 +71,7 @@
   // weekend's notes say they were reported there and link that weekend's page
   const ACT_PROG = FU.action_progress || [];
   const BMS = ((FCR.RAW && FCR.RAW.boardMeetings) || {}).meetings || [];
+  const DOCS = ((FCR.RAW && FCR.RAW.drive) || {}).docs || [];
   const PSTATUS = { done: 'done', update: 'update' };   // 'progress' is what the label already says
   const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   // a note dated inside a board weekend (its board meeting day included) shows from the day after that weekend, as the
@@ -81,8 +87,11 @@
       const m = BMS.find((x) => x.board_meeting === p.date || (x.start <= p.date && p.date <= x.end));
       // a weekend's packet also carries the AAWS and Grapevine highlights of the months before it (June/July 2026):
       // "reported at" is true of every note it holds, "progress at" only of what happened that weekend
+      // a Box 4-5-9 issue ('Box 4-5-9 Fall 2026 p. 9') links its public copy (drive.json docs: the doc titled for that issue)
+      const box = /^Box 4-5-9 (\w+ \d{4})/.exec(p.cite || ''), boxDoc = box && DOCS.find((d) => String(d.title || '').startsWith(`Box 4-5-9 ${box[1]}`));
       const at = m ? `Reported at the <a href="#/weekends/${encodeURIComponent(m.id)}">${esc(lcFirst(m.title || 'board weekend'))}</a>`
-        : /status grid/i.test(p.cite || '') ? `Progress in GSO’s <a href="#/agenda">${esc(UI.fmtDate(p.date, 'short'))} status grid</a>` : `Progress, ${esc(UI.fmtDate(p.date, 'short'))}`;
+        : /status grid/i.test(p.cite || '') ? `Progress in GSO’s <a href="#/agenda">${esc(UI.fmtDate(p.date, 'short'))} status grid</a>`
+          : box ? `News in GSO’s ${boxDoc && boxDoc.url ? `<a href="${esc(boxDoc.url)}" target="_blank" rel="noopener">Box 4-5-9, ${esc(box[1])} ↗</a>` : `Box 4-5-9, ${esc(box[1])}`}` : `Progress, ${esc(UI.fmtDate(p.date, 'short'))}`;
       const also = (p.also || []).length ? `; also p${p.also.length > 1 ? 'p' : ''}. ${p.also.slice().sort((a, b) => a - b).map((n) => esc(n)).join(', ')}` : '';
       return `<div class="aa-out aa-prog small"><strong>${at}:</strong> ${PSTATUS[p.status] ? `<span class="badge aa-st aa-st-${esc(p.status)}">${esc(PSTATUS[p.status])}</span> ` : ''}${esc(p.text)}${stopAfter(p.text)} <span class="muted">(${esc(p.cite || '')}${also})</span></div>`;
     }).join('');
@@ -133,6 +142,8 @@
     // one action: its year, with every row of that year shown so the row is on the page
     const hit = a0 === 'item' && a1 ? ALL.find((a) => a.id === a1) || null : null;
     if (hit) { st.era = String(hit.year); st.limit = Math.max(st.limit, ALL.filter((a) => a.year === hit.year).length); }
+    // one follow-up request (followups.json id): highlighted where the follow-ups list it
+    const reqHit = a0 === 'request' && a1 ? REQ.find((r) => r.id === a1) || null : null;
 
     // ---- follow-ups: pending (future) and just fell due (what happened) ----
     // x = {d: {year, month?, during?, what}, a: Advisory Action} or {d, r: a request from a Final Report (followups.json)}.
@@ -155,6 +166,15 @@
       return g;
     };
     const outHTML = (o) => (o ? `<div class="aa-out small"><span class="badge aa-st aa-st-${esc(o.status)}">${esc(STATUS[o.status] || o.status)}</span> ${esc(o.text)}${stopAfter(o.text)} <span class="muted">(${esc(frRef(o.ref))})</span></div>` : '');
+    // the Conference agenda's line(s) that answer a follow-up due at that Conference (view-pai.js FCR.confAgenda), once GSO
+    // had sent the list by the day viewed (FCR.confAgenda.on, so ?today= works)
+    const CAG = FCR.confAgenda && FCR.confAgenda.on() ? FCR.confAgenda : null;
+    const agendaHTML = (x) => {
+      if (!CAG || x.d.year !== CAG.data.year || x.d.month || x.d.during) return '';
+      const ls = x.r ? CAG.byRequest(x.r.id) : CAG.byAction(x.a.id);
+      if (!ls.length) return '';
+      return `<div class="aa-out small pai-cc-on"><span class="muted">On the ${esc(CAG.ordinal)} ${esc(CAG.stage)} agenda:</span> ${ls.map((l) => `<a href="${CAG.href(l.c.committee, l.l.letter)}" data-tip="${esc(`${l.c.roman}. ${l.c.heading}, line ${l.l.letter}: ${l.l.title}`)}">${esc(CAG.label(l))}</a> — ${esc(l.l.title)}`).join('; ')}</div>`;
+    };
     // an Advisory Action's progress notes go under its first follow-up row only (an action can have several due dates)
     const actShown = new Set();
     const actProg = (id) => { if (actShown.has(id)) return ''; actShown.add(id); return progHTML(ACT_PROG.filter((p) => p.action === id)); };
@@ -162,17 +182,19 @@
       const o = outcomeOf(x);
       if (x.a) {
         return `<li class="aa-fu"><div class="aa-fu-what"><strong>${esc(ucfirst(x.d.what))}${stopAfter(x.d.what)}</strong></div>
-          <div class="small ink2"><span class="aa-kind">Advisory Action</span> of the ${x.a.year} Conference · ${esc(secOf(x.a.sec).name)}${x.a.noaction ? ' (not adopted)' : ''}: ${esc(x.a.text)}${stopAfter(x.a.text)} <a href="${esc(pageUrl(x.a.page))}" target="_blank" rel="noopener">M-39 p. ${x.a.page} ↗</a></div>${outHTML(o)}${actProg(x.a.id)}</li>`;
+          <div class="small ink2"><span class="aa-kind">Advisory Action</span> of the ${x.a.year} Conference · ${esc(secOf(x.a.sec).name)}${x.a.noaction ? ' (not adopted)' : ''}: ${esc(x.a.text)}${stopAfter(x.a.text)} <a href="${esc(pageUrl(x.a.page))}" target="_blank" rel="noopener">M-39 p. ${x.a.page} ↗</a></div>${outHTML(o)}${agendaHTML(x)}${actProg(x.a.id)}</li>`;
       }
       const r = x.r, rep = reportOf(r.from_year);
-      return `<li class="aa-fu aa-fu-req"><div class="aa-fu-what"><strong>${esc(r.text)}${stopAfter(r.text)}</strong></div>
-        <div class="small ink2"><span class="aa-kind" data-tip="From a Final Report (a Conference committee report, or the board’s, trustees’ committees’ or G.S.O. reports); not an Advisory Action" tabindex="0">${esc(KIND[r.kind] || 'Request')}</span> · ${ASKED[r.kind] || ''}${esc(r.by || 'committee report')}, ${r.from_year}${r.who && r.kind !== 'committed' ? ` · ${WHO[r.kind] || ''}${esc(r.who)}` : ''} · ${esc(frRef(r.ref))}${rep && rep.drive_url ? ` <a href="${esc(rep.drive_url)}" target="_blank" rel="noopener">Open PDF ↗</a>` : ''}</div>${outHTML(o)}${progHTML(r.progress)}</li>`;
+      return `<li class="aa-fu aa-fu-req" id="aa-req-${esc(r.id)}"><div class="aa-fu-what"><strong>${esc(r.text)}${stopAfter(r.text)}</strong></div>
+        <div class="small ink2"><span class="aa-kind" data-tip="From a Final Report (a Conference committee report, or the board’s, trustees’ committees’ or G.S.O. reports); not an Advisory Action" tabindex="0">${esc(KIND[r.kind] || 'Request')}</span> · ${ASKED[r.kind] || ''}${esc(r.by || 'committee report')}, ${r.from_year}${r.who && r.kind !== 'committed' ? ` · ${WHO[r.kind] || ''}${esc(r.who)}` : ''} · ${esc(frRef(r.ref))}${rep && rep.drive_url ? ` <a href="${esc(rep.drive_url)}" target="_blank" rel="noopener">Open PDF ↗</a>` : ''}</div>${outHTML(o)}${agendaHTML(x)}${progHTML(r.progress)}</li>`;
     };
     // a board-report cite shown on the page: say once what its page numbers are
     // (the first packet actually cited, whichever weekend's it is)
     const bmShorts = BMS.map((m) => (m.source || {}).short).filter(Boolean);
     const bmShort = bmShorts.find((sh) => REQ.concat(ACT_PROG).some((z) => seenProg(z.progress || (z.action ? [z] : [])).some((p) => String(p.cite || '').includes(sh)))) || '';
     const pktCited = !!bmShort;
+    // and a Box 4-5-9 issue cited by a note shown on the page ('Box 4-5-9 Fall 2026 p. 9': a printed page of the newsletter)
+    const boxCite = REQ.concat(ACT_PROG).reduce((acc, z) => acc || (seenProg(z.progress || (z.action ? [z] : [])).map((p) => (/^Box 4-5-9 \w+ \d{4}/.exec(String(p.cite || '')) || [])[0]).find(Boolean)), '') || '';
     // a long group is split by the Conference committee that will receive the item (sub-heading one level down)
     const groupHTML = (G, H, title) => {
       const HS = 'h' + (+H.slice(1) + 1);
@@ -222,7 +244,7 @@
       </div>
       <nav class="flex rp-jump" aria-label="On this page"><span class="small muted">On this page:</span><button type="button" class="chip" data-jump="aa-pending">Pending follow-ups</button><button type="button" class="chip" data-jump="aa-browse">Browse and search</button>${FCR.learnTree && FCR.learnTree.node('advisory_actions') ? '<a class="chip" href="#/learn/advisory_actions">What is an Advisory Action?</a>' : ''}</nav>
       <section class="card aa-pending" id="aa-pending" tabindex="-1"><h2>Pending follow-ups <span class="badge">${nToCome}</span></h2>
-        <p class="small ink2">Everything dated for later, so none is missed: follow-ups set by Advisory Actions (reports or drafts due at a coming Conference, items deferred to a later year, themes and events already set)${nReq ? `, and ${nReq} request${nReq === 1 ? '' : 's'} in the Final Reports (Conference committee reports, plus the board’s, trustees’ committees’ and G.S.O. reports): progress reports and drafts a committee asked to see again, items recommitted to a committee and other dated plans, which are not Advisory Actions` : ''}. Grouped by when they are due, then by the Conference committee that will receive them; dated ones also appear in the <a href="#/calendar">Calendar</a>.${undated.length ? ' Last, recommendations committed to the General Service Board, which have no date.' : ''}${pktCited ? ` Progress noted since then is shown under each item; “${esc(bmShort)} p. N” is page N of the PDF packet of board and committee reports sent to Conference members (<a href="#/weekends">Board Weekends</a>).` : ''}</p>
+        <p class="small ink2">Everything dated for later, so none is missed: follow-ups set by Advisory Actions (reports or drafts due at a coming Conference, items deferred to a later year, themes and events already set)${nReq ? `, and ${nReq} request${nReq === 1 ? '' : 's'} in the Final Reports (Conference committee reports, plus the board’s, trustees’ committees’ and G.S.O. reports): progress reports and drafts a committee asked to see again, items recommitted to a committee and other dated plans, which are not Advisory Actions` : ''}. Grouped by when they are due, then by the Conference committee that will receive them; dated ones also appear in the <a href="#/calendar">Calendar</a>.${undated.length ? ' Last, recommendations committed to the General Service Board, which have no date.' : ''}${pktCited ? ` Progress noted since then is shown under each item; “${esc(bmShort)} p. N” is page N of the PDF packet of board and committee reports sent to Conference members (<a href="#/weekends">Board Weekends</a>).` : ''}${boxCite ? ` “${esc(boxCite)} p. N” is a printed page of GSO’s quarterly newsletter, which is public on aa.org.` : ''}</p>
         ${pendHTML}${recentHTML}</section>
       <h2 class="section-title" id="aa-browse">Browse and search</h2>
       <div class="controls aa-controls">
@@ -281,8 +303,17 @@
       try { row1.focus({ preventScroll: true }); } catch (e) { /* old browsers */ }
       requestAnimationFrame(() => row1.scrollIntoView({ block: 'center' }));
     }
+    // a request link: open "Fell due recently" when it is there, highlight the row and move focus to it; a request not
+    // listed by the date viewed (or an unknown id) scrolls to the pending follow-ups instead
+    const rq = reqHit ? el.querySelector('#aa-req-' + CSS.escape(reqHit.id)) : null;
+    if (rq) {
+      const dt = rq.closest('details'); if (dt) dt.open = true;
+      rq.classList.add('aa-hit'); rq.setAttribute('tabindex', '-1');
+      try { rq.focus({ preventScroll: true }); } catch (e) { /* old browsers */ }
+      requestAnimationFrame(() => rq.scrollIntoView({ block: 'center' }));
+    }
     // deep links scroll to their part of the page
-    const target = a0 === 'pending' ? '#aa-pending' : (a0 === 'committee' || a0 === 'year') ? '#aa-browse' : null;
+    const target = a0 === 'pending' || (a0 === 'request' && !rq) ? '#aa-pending' : (a0 === 'committee' || a0 === 'year') ? '#aa-browse' : null;
     if (target) requestAnimationFrame(() => { const t = el.querySelector(target); if (t) t.scrollIntoView({ block: 'start' }); });
   };
 })();

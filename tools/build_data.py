@@ -24,8 +24,16 @@ Sources:
   data/src/pai.json             proposed agenda items of the next Conference from GSO's status grid: own-words summaries,
                                 themes, related Advisory Actions, last cycle's outcomes, and what the fall board weekend
                                 decided (per-item decisions, agenda topics, reasons, open meetings, cited to the board
-                                packet) (the grid and packet, with the submitted wording and group names, stay in Drive)
-                                (optional)
+                                packet) (the grid and packet, with the submitted wording and group names, stay in Drive);
+                                conference_agenda = the next Conference's agenda by Conference committee (stage
+                                'preliminary' in November, 'final' after the winter board meeting), one own-words line per
+                                printed item, linked to its proposals, agenda topic, follow-up requests, Advisory Actions and
+                                Learn nodes (check_conference_agenda; bundled as FCR.RAW.pai.conference_agenda);
+                                submit_form = GSO's online form for proposing an agenda item (user-supplied), the one place
+                                its URL is kept: calendar.json events and drive.json docs name it with url_from
+                                'pai.submit_form' and get the URL at build time (link_submit_form, check_submit_form) (optional)
+  data/src/drive.json           Drive library and data folders, and reference documents by group for the Reports page (a doc
+                                may name pai.json submit_form with url_from instead of a url) (optional)
   data/src/board_meetings.json  Board Weekends: the General Service Board's quarterly weekends, newest first, with one
                                 own-words card per report in the packet GSO sends Conference members, the minutes' view
                                 merged in (the packet itself stays in Drive) (optional)
@@ -338,8 +346,12 @@ FU_STATUS = {'done', 'progress', 'not_done', 'superseded', 'unclear', 'update'} 
 COMMITTEE_IDS = {'AGENDA', 'ARCHIVES', 'CPC', 'CORRECTIONS', 'FINANCE', 'GRAPEVINE', 'ICRF', 'LITERATURE', 'POLICY', 'PI',
                  'REPORT', 'TREATMENT', 'TRUSTEES'}
 FU_PROGRESS_STATUS = {'done', 'progress', 'update'}
-# progress cites: a board weekend's board & committee reports ('Q4 2026 board reports p. 36', PDF page) or a PAI status grid
-FU_CITE = re.compile(r'(?:(Q[1-4] \d{4} board reports)|([A-Z][a-z]{2}) (\d{1,2}), (\d{4}) PAI status grid) p\. (\d+)$')
+# progress cites: a board weekend's board & committee reports ('Q4 2026 board reports p. 36', PDF page), a PAI status grid
+# ('Nov 6, 2026 PAI status grid p. 1') or an issue of GSO's Box 4-5-9 newsletter ('Box 4-5-9 Fall 2026 p. 9', printed page)
+FU_CITE = re.compile(r'(?:(Q[1-4] \d{4} board reports)|([A-Z][a-z]{2}) (\d{1,2}), (\d{4}) PAI status grid'
+                     r'|(Box 4-5-9 (?:Winter|Spring|Summer|Fall) \d{4})) p\. (\d+)$')
+# the Box 4-5-9 issues a progress note may cite -> their pages (the printed page numbers match the PDF's)
+NEWSLETTER_PAGES = {'Box 4-5-9 Fall 2026': 15}
 
 
 def board_packets(bm, pai):
@@ -357,7 +369,8 @@ def board_packets(bm, pai):
 def check_progress(tag, p, pai, packets=None):
     """One dated progress note on a follow-up ({date, status?, text, cite, also?}): ISO date, own-words text <= 45 words,
     cite FU_CITE with pages inside the document (that packet's pages, from packets = board_packets(); the grid of that
-    date, pai.json source or previous_grid, for a grid), also = more pages of the same document."""
+    date, pai.json source or previous_grid, for a grid; the issue's pages, NEWSLETTER_PAGES, for Box 4-5-9), also = more
+    pages of the same document."""
     import datetime as dt
     errs = []
     if not isinstance(p, dict): return [f'{tag}: progress note must be an object']
@@ -366,19 +379,22 @@ def check_progress(tag, p, pai, packets=None):
     t = p.get('text') if isinstance(p.get('text'), str) else ''
     if not t or len(t.split()) > 45: errs.append(f'{tag}: text missing or longer than 45 words')
     m = FU_CITE.match(p.get('cite') or '')
-    if not m: errs.append(f'{tag}: cite {p.get("cite")!r} must be "Q4 2026 board reports p. N" or "Nov 6, 2026 PAI status grid p. N"'); return errs
+    if not m: errs.append(f'{tag}: cite {p.get("cite")!r} must be "Q4 2026 board reports p. N", "Nov 6, 2026 PAI status grid p. N" or "Box 4-5-9 Fall 2026 p. N"'); return errs
     pai, packets = pai or {}, packets if packets is not None else board_packets(None, pai)
     if m.group(1):   # a board weekend's packet: bound by its page count
         pk = packets.get(m.group(1))
         if pk is None: errs.append(f'{tag}: cite {p["cite"]!r} names no known packet (board_meetings.json source.short)')
         top = (pk or {}).get('pages')
+    elif m.group(5):   # an issue of Box 4-5-9: bound by its page count
+        top = NEWSLETTER_PAGES.get(m.group(5))
+        if top is None: errs.append(f'{tag}: cite {p["cite"]!r} names no known issue (NEWSLETTER_PAGES: {", ".join(NEWSLETTER_PAGES)})')
     else:   # a grid: bound by the page count of the grid of that date, when pai.json has it
         try: iso = dt.datetime.strptime(f'{m.group(2)} {m.group(3)} {m.group(4)}', '%b %d %Y').date().isoformat()
         except ValueError: iso = None; errs.append(f'{tag}: cite date {p["cite"]!r}')
         g = next((g for g in (pai.get('source') or {}, pai.get('previous_grid') or {}) if g.get('as_of') == iso), {})
         top = g.get('pages')
     if 'also' in p and not isinstance(p['also'], list): errs.append(f'{tag}: also must be a list of page numbers')
-    for n in [int(m.group(5))] + (p['also'] if isinstance(p.get('also'), list) else []):
+    for n in [int(m.group(6))] + (p['also'] if isinstance(p.get('also'), list) else []):
         if not isinstance(n, int) or isinstance(n, bool) or n < 1 or (isinstance(top, int) and n > top): errs.append(f'{tag}: page {n!r} outside 1..{top or "?"}')
     return errs
 
@@ -462,7 +478,17 @@ PAI_PRIVATE = [(re.compile(r'#\s*\d{5,}|\b\d{6,}\b'), 'a group service number'),
 
 
 PAI_FCR_ORDER = ['AGENDA', 'CPC', 'CORRECTIONS', 'FINANCE', 'GRAPEVINE', 'LITERATURE', 'POLICY', 'PI', 'REPORT', 'TREATMENT',
-                 'TRUSTEES', 'ICRF']   # Final Report order of the Conference committees (agenda_topics are sorted by it)
+                 'TRUSTEES', 'ARCHIVES', 'ICRF']   # Final Report order of the Conference committees (agenda_topics are sorted by
+                                                   # it; the Conference agenda prints them as I-XIII in this order)
+# '77th GSC preliminary agenda p. 3' / 'pp. 1-5' / 'pp. 3, 5' (learn.json writes 'agenda, p. 3'): a page of the agenda list
+# pai.json holds for that Conference and stage (conference_agenda, or the list it replaced: conference_agenda.previous)
+PAI_AGENDA_CITE = re.compile(r'(\d+)(?:st|nd|rd|th) GSC (preliminary|final) agenda,? (?:p\. (\d+)\b|pp\. (\d+(?:[-–]\d+)?(?:, \d+(?:[-–]\d+)?)*))')
+PAI_AGENDA_SRC = re.compile(r'(\d+)(?:st|nd|rd|th) GSC (preliminary|final) agenda$')   # a quiz / glossary source + its 'page'
+CA_STAGES = {'preliminary', 'final'}
+CA_KINDS = {'standing', 'ongoing', 'new', 'added'}   # standing business | carried over from the last Conference | a forwarded
+                                                     # proposal | put on by a trustees' committee or board, not proposed
+CA_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV']
+CA_TITLE_WORDS = 22   # an agenda line's title: one short sentence in this app's words (never the printed wording)
 PAI_SHORT_WORDS = 45   # decision reasons and notes, topic summaries, open-meeting texts: one short paragraph each
 
 
@@ -494,12 +520,19 @@ def check_pai_decisions(pai, items, themes, bodies, cal=None, packets=None):
         errs.append(f'{tag}: {what} {v!r} must be YYYY-MM-DD' + (' or YYYY-MM' if month_ok else '')); return None
     packets = packets if packets is not None else board_packets(None, pai)
 
+    ca = pai.get('conference_agenda') if isinstance(pai.get('conference_agenda'), dict) else {}
+
     def pages(tag, cite, also, grid_ok=False):
-        """A packet cite (or, where allowed, a grid cite) plus more pages of the same document. Returns the last day the
-        cited document can report on (the packet's weekend end, the grid's as_of), or None."""
+        """A packet cite (or, where allowed, a grid cite or a page of the Conference agenda, conference_agenda: '77th GSC
+        preliminary agenda p. 1') plus more pages of the same document. Returns the last day the cited document can report
+        on (the packet's weekend end, the grid's as_of, the agenda's issued date), or None."""
         m = PAI_CITE.match(cite) if isinstance(cite, str) else None
+        am = PAI_AGENDA_CITE.fullmatch(cite) if grid_ok and isinstance(cite, str) and not m else None
         top, last = None, None
-        if m:
+        if am:   # its conference, stage and page bounds are checked with every agenda cite (check_pai: agenda_cite_errs)
+            al = agenda_list(ca, int(am.group(1)), am.group(2)) or {}
+            top, last = (al['pages'] if isinstance(al.get('pages'), int) else None), al.get('issued')
+        elif m:
             pk = packets.get(m.group(1))
             if pk is None: errs.append(f'{tag}: cite {cite!r} names no known packet (board_meetings.json source.short or decisions_source.short)')
             else:
@@ -514,7 +547,7 @@ def check_pai_decisions(pai, items, themes, bodies, cal=None, packets=None):
                 top, last = (g['pages'] if isinstance(g.get('pages'), int) else None), g.get('as_of')
                 if top and not 1 <= int(PAI_GRID_CITE.match(cite).group(1)) <= top: errs.append(f'{tag}: cite {cite!r} beyond the grid\'s {top} pages')
         else:
-            errs.append(f'{tag}: cite {cite!r} must be "{ds.get("short") or "Q4 2026 board reports"} p. N"' + (' or "Nov 6, 2026 grid p. N"' if grid_ok else ''))
+            errs.append(f'{tag}: cite {cite!r} must be "{ds.get("short") or "Q4 2026 board reports"} p. N"' + (' or "Nov 6, 2026 grid p. N" or "77th GSC preliminary agenda p. N"' if grid_ok else ''))
         if also is not None and (not isinstance(also, list) or not all(isinstance(n, int) and not isinstance(n, bool) and (not top or 1 <= n <= top) for n in also)):
             errs.append(f'{tag}: also {also!r} must list more pages 1..{top or "?"} of the cited document')
         return last
@@ -692,11 +725,283 @@ def check_pai_decisions(pai, items, themes, bodies, cal=None, packets=None):
             if pk is None: errs.append(f'pai.json theme {t.get("id")}: now_cite {nc!r} names no known packet')
             for n in re.findall(r'\d+', nc[pm.end():].split(';')[0]) if top else []:
                 if not 1 <= int(n) <= top: errs.append(f'pai.json theme {t.get("id")}: now_cite page {n} outside 1..{top}')
+        # (a page of the Conference agenda in a now_cite is checked with every other agenda cite: check_pai walk)
     if len(pai.get('observations') or []) > 10: errs.append('pai.json observations: keep at most 10')
     return errs
 
 
-def check_pai(pai, aa, learn, areas=None, cal=None, packets=None):
+def agenda_list(ca, conf, stage):
+    """The agenda list pai.json holds for that Conference and stage: conference_agenda itself, or the list it replaced
+    (conference_agenda.previous {stage, title, as_of, issued, pages, drive_name, drive_url}: the preliminary list, kept
+    when the final one takes its place, so cites of it stay checkable). None if pai.json holds no such list."""
+    if not isinstance(ca, dict) or not ca:
+        return None
+    pv = ca.get('previous') if isinstance(ca.get('previous'), dict) else None
+    for al in (ca, pv):
+        if al and ca.get('conference') == conf and al.get('stage') == stage:
+            return al
+    return None
+
+
+def agenda_cite_errs(tag, text, ca):
+    """Every '77th GSC preliminary agenda p. N' (or 'pp. 1-5', 'pp. 3, 5', or 'agenda, p. N') in text names a list pai.json
+    holds (agenda_list: conference_agenda, or the list it replaced, conference_agenda.previous) and pages 1..its pages."""
+    errs = []
+    for m in PAI_AGENDA_CITE.finditer(text if isinstance(text, str) else ''):
+        if not isinstance(ca, dict) or not ca:
+            errs.append(f'{tag}: cites {m.group(0)!r} but pai.json has no conference_agenda'); continue
+        al = agenda_list(ca, int(m.group(1)), m.group(2))
+        if al is None:
+            pv = ca.get('previous') if isinstance(ca.get('previous'), dict) else {}
+            errs.append(f'{tag}: cites {m.group(0)!r}, but pai.json holds the {ca.get("conference")}th Conference\'s {ca.get("stage")} agenda'
+                        + (f' and its {pv.get("stage")} one' if pv.get('stage') else '') + ' only'); continue
+        top = al.get('pages') if isinstance(al.get('pages'), int) else None
+        ns = [int(m.group(3))] if m.group(3) else [int(n) for n in re.findall(r'\d+', m.group(4))]
+        if top and any(not 1 <= n <= top for n in ns): errs.append(f'{tag}: {m.group(0)!r} cites a page outside 1..{top}')
+    return errs
+
+
+def check_conference_agenda(pai, items, aa=None, learn=None, fu=None):
+    """pai.json conference_agenda: the next Conference's agenda as GSO lists it for each Conference committee
+    {conference, year (= 1950 + conference = source.conference_year), stage (preliminary | final), title, as_of ('YYYY-MM'
+    or a date: the date printed on it), issued (the file's date, after the fall board weekend), pages, drive_name,
+    drive_url (a Drive file), note, not_listed? [{id (a forwarded item key or an agenda topic id), note}] (forwarded but on
+    no line, and why), committees: [{committee, roman (I, II, ... in order), heading (as printed), page, items: [{id
+    ('<COMMITTEE>-<letter>'), letter (a, b, c ... or A, B, C ... in order, one case per committee), page, title (own words,
+    <= 22 words), keywords? (1-12 search words: a few of the printed terms the title rewords, for search.js), kind (standing | ongoing | new | added), why, pai [item keys], topic (agenda_topics id | null), followups
+    [followups.json request ids], actions [Advisory Action ids], learn [Learn node ids], note?}]}]}.
+    Every Conference committee once, in Final Report order (PAI_FCR_ORDER); pages within 1..pages, in page order. A 'new'
+    line is a forwarded proposal: it names its agenda topic and lists exactly that topic's proposals (the topic's and its
+    items' to_committee / to_provisional stay the fall board weekend's routing, as cited: the agenda's committee is the
+    line's, so a line may differ from that routing, and the final list may move it again); 'added' and 'ongoing' lines may
+    name a topic with no proposals (a trustees' committee's own entry); other lines list no proposals. Every forwarded proposal and every agenda
+    topic but the reference notes is on exactly one line, or explained in not_listed. A follow-up request belongs to the
+    line's committee and falls due at this Conference."""
+    errs = []
+    ca = pai.get('conference_agenda')
+    if ca is None:
+        return errs
+    T0 = 'pai.json conference_agenda'
+    if not isinstance(ca, dict):
+        return [f'{T0}: must be an object']
+    src, ds = pai.get('source') or {}, pai.get('decisions_source') or {}
+    words = lambda s: len(s.split()) if isinstance(s, str) else 0
+    is_int = lambda v: isinstance(v, int) and not isinstance(v, bool)
+    conf, year, stage = ca.get('conference'), ca.get('year'), ca.get('stage')
+    if not is_int(conf) or year != conf + 1950: errs.append(f'{T0}: conference {conf!r} and year {year!r} do not match (year = 1950 + conference)')
+    if src.get('conference_year') and year != src['conference_year']: errs.append(f'{T0}: year {year!r} is not the grid\'s Conference year {src["conference_year"]}')
+    if stage not in CA_STAGES: errs.append(f'{T0}: stage {stage!r} must be one of {sorted(CA_STAGES)}')
+    for k in ('title', 'drive_name', 'note'):
+        if not isinstance(ca.get(k), str) or not ca[k].strip(): errs.append(f'{T0}: {k} missing')
+    if words(ca.get('note')) > 60: errs.append(f'{T0}: note longer than 60 words')
+    if not str(ca.get('drive_url') or '').startswith('https://drive.google.com/file/d/'): errs.append(f'{T0}: drive_url is not a Drive file link')
+    if ca.get('drive_name') and not str(ca['drive_name']).lower().endswith('.pdf'): errs.append(f'{T0}: drive_name {ca["drive_name"]!r} is not a PDF file name')
+    as_of, issued = ca.get('as_of'), ca.get('issued')
+    if not bm_date(as_of, month_ok=True): errs.append(f'{T0}: as_of {as_of!r} must be YYYY-MM or YYYY-MM-DD')
+    if not bm_date(issued): errs.append(f'{T0}: issued {issued!r} must be YYYY-MM-DD')
+    elif bm_date(as_of, month_ok=True) and issued[:len(as_of)] < as_of: errs.append(f'{T0}: issued {issued} comes before as_of {as_of}')
+    elif ds.get('weekend_end') and issued < ds['weekend_end']: errs.append(f'{T0}: issued {issued} comes before the fall board weekend ended ({ds["weekend_end"]})')
+    pages = ca.get('pages')
+    if not is_int(pages) or pages < 1: errs.append(f'{T0}: pages {pages!r} must be a whole number >= 1'); pages = None
+    pv = ca.get('previous')   # the list this one replaced (the preliminary list, once the final one is here)
+    if pv is not None:
+        if not isinstance(pv, dict): errs.append(f'{T0}.previous: must be an object')
+        else:
+            if pv.get('stage') not in CA_STAGES or pv.get('stage') == stage: errs.append(f'{T0}.previous: stage {pv.get("stage")!r} must be the other of {sorted(CA_STAGES)}')
+            for k in ('title', 'drive_name'):
+                if not isinstance(pv.get(k), str) or not pv[k].strip(): errs.append(f'{T0}.previous: {k} missing')
+            if not str(pv.get('drive_url') or '').startswith('https://drive.google.com/file/d/'): errs.append(f'{T0}.previous: drive_url is not a Drive file link')
+            if not bm_date(pv.get('as_of'), month_ok=True): errs.append(f'{T0}.previous: as_of {pv.get("as_of")!r} must be YYYY-MM or YYYY-MM-DD')
+            if not bm_date(pv.get('issued')) or (bm_date(issued) and pv['issued'] > issued): errs.append(f'{T0}.previous: issued {pv.get("issued")!r} must be a date on or before {issued}')
+            if not is_int(pv.get('pages')) or pv['pages'] < 1: errs.append(f'{T0}.previous: pages {pv.get("pages")!r} must be a whole number >= 1')
+    acts = {a.get('id') for a in (aa or {}).get('actions', [])}
+    reqs = {r.get('id'): r for r in (fu or {}).get('requests', []) if isinstance(r, dict)}
+    topics = {t.get('id'): t for t in pai.get('agenda_topics') or [] if isinstance(t, dict)}
+    fwd = {k for k, it in items.items() if it.get('status') in ('forwarded', 'forwarded_topic')}
+    seen_c, ids, on_line, topic_line = [], set(), {}, {}
+    last_page = 1
+    cms = ca.get('committees')
+    if not isinstance(cms, list) or not cms:
+        errs.append(f'{T0}: committees must be a non-empty list'); cms = []
+    for i, c in enumerate(cms):
+        cid = c.get('committee') if isinstance(c, dict) else None
+        ctag = f'{T0} {cid or i}'
+        if cid not in COMMITTEE_IDS: errs.append(f'{ctag}: unknown Conference committee'); continue
+        if cid in seen_c: errs.append(f'{ctag}: listed twice')
+        seen_c.append(cid)
+        if c.get('roman') != (CA_ROMAN[i] if i < len(CA_ROMAN) else None): errs.append(f'{ctag}: roman {c.get("roman")!r}, expected {CA_ROMAN[i] if i < len(CA_ROMAN) else "?"} (committees in printed order)')
+        if not isinstance(c.get('heading'), str) or not c['heading'].strip(): errs.append(f'{ctag}: heading missing')
+        cp = c.get('page')
+        if not is_int(cp) or not 1 <= cp <= (pages or cp) or cp < last_page: errs.append(f'{ctag}: page {cp!r} must be 1..{pages or "?"} and not before the committee above')
+        else: last_page = cp
+        its = c.get('items')
+        if not isinstance(its, list) or not its: errs.append(f'{ctag}: items must be a non-empty list'); its = []
+        upper = None
+        for j, it in enumerate(its):
+            if not isinstance(it, dict): errs.append(f'{ctag}: line {j + 1} must be an object'); continue
+            letter = it.get('letter')
+            itag = f'{T0} line {it.get("id") or f"{cid} #{j + 1}"}'
+            if not isinstance(letter, str) or not re.fullmatch(r'[A-Za-z]', letter): errs.append(f'{itag}: letter {letter!r} must be one letter'); continue
+            if ord(letter.lower()) - ord('a') != j: errs.append(f'{itag}: letter {letter} at position {j + 1} (letters run a, b, c ... in order)')
+            if upper is None: upper = letter.isupper()
+            elif letter.isupper() != upper: errs.append(f'{itag}: letter {letter} mixes upper and lower case within {cid}')
+            lid = f'{cid}-{letter}'
+            if it.get('id') != lid: errs.append(f'{itag}: id must be {lid!r}')
+            if lid in ids: errs.append(f'{itag}: duplicate id')
+            ids.add(lid)
+            p = it.get('page')
+            if not is_int(p) or not (cp if is_int(cp) else 1) <= p <= (pages or p) or p < last_page: errs.append(f'{itag}: page {p!r} must be {cp}..{pages or "?"} and not before the line above')
+            else: last_page = p
+            if not isinstance(it.get('title'), str) or not it['title'].strip(): errs.append(f'{itag}: title missing')
+            elif words(it['title']) > CA_TITLE_WORDS: errs.append(f'{itag}: title longer than {CA_TITLE_WORDS} words (own words, one short line)')
+            if it.get('keywords') is not None and (not isinstance(it['keywords'], str) or not 1 <= words(it['keywords']) <= 12):
+                errs.append(f'{itag}: keywords must be 1-12 search words (a few of the printed terms, never a printed line)')
+            k = it.get('kind')
+            if k not in CA_KINDS: errs.append(f'{itag}: kind {k!r} must be one of {sorted(CA_KINDS)}')
+            if not it.get('why'): errs.append(f'{itag}: why missing (what makes it {k})')
+            for f in ('why', 'note'):
+                if it.get(f) is not None and (not isinstance(it[f], str) or words(it[f]) > PAI_SHORT_WORDS): errs.append(f'{itag}: {f} must be text of at most {PAI_SHORT_WORDS} words')
+            for f in ('pai', 'followups', 'actions', 'learn'):
+                if not isinstance(it.get(f), list): errs.append(f'{itag}: {f} must be a list')
+            keys = it.get('pai') if isinstance(it.get('pai'), list) else []
+            if k == 'new' and not keys: errs.append(f'{itag}: a new line lists the forwarded proposals it carries (pai)')
+            if k != 'new' and keys: errs.append(f'{itag}: only a new line carries proposals (kind {k})')
+            for key in keys:
+                if key not in items: errs.append(f'{itag}: no proposal {key!r}')
+                elif key not in fwd: errs.append(f'{itag}: proposal {key} is {items[key].get("status")}, not forwarded')
+                else: on_line.setdefault(key, []).append(lid)
+            tid = it.get('topic')
+            if tid is not None:
+                tp = topics.get(tid)
+                if tp is None: errs.append(f'{itag}: unknown agenda topic {tid!r}')
+                elif tp.get('kind') == 'reference': errs.append(f'{itag}: agenda topic {tid} is a reference note, not an agenda entry')
+                else:
+                    topic_line.setdefault(tid, []).append(lid)
+                    # (the topic's to_committee / to_provisional stay the board weekend's routing, as its reports give it:
+                    # the agenda's placement is this line, and the final list can move it again)
+                    if set(tp.get('keys') or []) != set(keys): errs.append(f'{itag}: proposals {keys} differ from agenda topic {tid}\'s {tp.get("keys")}')
+                    if (k == 'new') != (tp.get('kind') in ('item', 'general_topic')): errs.append(f'{itag}: kind {k} but agenda topic {tid} is {tp.get("kind")} (a new line is a forwarded proposal)')
+            elif k == 'new': errs.append(f'{itag}: a new line names the agenda topic its proposals went into')
+            for r in it['followups'] if isinstance(it.get('followups'), list) else []:
+                q = reqs.get(r)
+                if q is None: errs.append(f'{itag}: no follow-up request {r!r} (followups.json)'); continue
+                if q.get('committee') and q['committee'] != cid: errs.append(f'{itag}: follow-up {r} belongs to {q["committee"]}, not {cid}')
+                if isinstance(q.get('due'), dict) and q['due'].get('year') != year: errs.append(f'{itag}: follow-up {r} falls due in {q["due"].get("year")}, not at this Conference ({year})')
+            for a in it['actions'] if isinstance(it.get('actions'), list) else []:
+                if a not in acts: errs.append(f'{itag}: no Advisory Action {a!r}')
+            # (learn ids: checked with every 'learn' list of pai.json in check_pai)
+    order = [PAI_FCR_ORDER.index(c) for c in seen_c if c in PAI_FCR_ORDER]
+    if order != sorted(order): errs.append(f'{T0}: committees out of Final Report order ({", ".join(seen_c)})')
+    missing = [c for c in PAI_FCR_ORDER if c not in seen_c]
+    if missing: errs.append(f'{T0}: no section for {", ".join(missing)} (every Conference committee has standing business)')
+    # coverage: what was forwarded, and where it is on the agenda
+    nl = {}
+    for i, x in enumerate(ca.get('not_listed') or []):
+        xid = x.get('id') if isinstance(x, dict) else None
+        if xid not in fwd and xid not in topics: errs.append(f'{T0} not_listed[{i}]: {xid!r} is neither a forwarded proposal nor an agenda topic')
+        if not isinstance(x, dict) or not x.get('note') or words(x.get('note')) > PAI_SHORT_WORDS: errs.append(f'{T0} not_listed[{i}]: note missing or longer than {PAI_SHORT_WORDS} words')
+        nl[xid] = x
+    for key in sorted(fwd, key=lambda s: (len(s), s)):
+        n = len(on_line.get(key, []))
+        if n > 1: errs.append(f'pai.json item {key}: on {n} agenda lines ({", ".join(on_line[key])}); a proposal has one line')
+        tp = ((items[key].get('decision') or {}) if isinstance(items[key].get('decision'), dict) else {}).get('topic')
+        if not n and key not in nl and tp not in nl: errs.append(f'pai.json item {key}: forwarded, but on no line of the {stage} agenda (add its line, or explain it in not_listed)')
+        elif key in nl and n: errs.append(f'{T0} not_listed: {key} is on line {on_line[key][0]}')
+    for tid, tp in topics.items():
+        n = len(topic_line.get(tid, []))
+        if tp.get('kind') == 'reference': continue
+        if n > 1: errs.append(f'pai.json agenda_topic {tid}: on {n} agenda lines ({", ".join(topic_line[tid])})')
+        if not n and tid not in nl: errs.append(f'pai.json agenda_topic {tid}: on no line of the {stage} agenda (add its line, or explain it in not_listed)')
+    return errs
+
+
+FORM_URL = re.compile(r'https://app\.smartsheet\.com/b/form/[0-9A-Za-z]+')   # GSO's online proposal form (Smartsheet)
+FORM_REF = 'pai.submit_form'   # the url_from value naming it
+
+
+def link_submit_form(pai, *lists):
+    """Give every calendar.json event and drive.json doc that names pai.json submit_form (url_from: 'pai.submit_form') the
+    form's URL, so the URL is kept in one place (lists: (label, [entries]) pairs). Returns the problems for --check: an
+    unknown url_from, an entry that also spells out a url of its own, or no submit_form to take the URL from."""
+    errs, form = [], ((pai or {}).get('submit_form') or {}) if isinstance((pai or {}).get('submit_form'), dict) else {}
+    for label, entries in lists:
+        for i, d in enumerate(entries or []):
+            if not isinstance(d, dict) or 'url_from' not in d:
+                continue
+            tag = f'{label} {d.get("id") or d.get("title") or i!r}'
+            if d['url_from'] != FORM_REF: errs.append(f'{tag}: url_from {d["url_from"]!r} (the only one is {FORM_REF!r})'); continue
+            if d.get('url'): errs.append(f'{tag}: names {FORM_REF} and spells out a url too; keep the URL in pai.json submit_form only')
+            if form.get('url'): d['url'] = form['url']
+            else: errs.append(f'{tag}: url_from {FORM_REF}, but pai.json has no submit_form url')
+    return errs
+
+
+PRIVATE_OK = {'nominating@aa.org'}   # GSO's published address for trustee résumés (calendar.json resumes-2027)
+
+
+def check_private_all():
+    """No e-mail address (but PRIVATE_OK) and no phone number in any data/src JSON file (PAI_PRIVATE's patterns; the group
+    service number pattern stays pai.json's and board_meetings.json's, where it is checked string by string)."""
+    errs = []
+    for p in sorted(glob.glob(os.path.join(SRC, '**', '*.json'), recursive=True)):
+        with open(p, encoding='utf-8') as fh:
+            text = fh.read()
+        for rx, what in PAI_PRIVATE[1:]:
+            for m in rx.finditer(text):
+                if m.group(0).lower() not in PRIVATE_OK: errs.append(f'{os.path.relpath(p, ROOT)}: looks like {what} ({m.group(0)!r}); keep it out of the repo')
+    return errs
+
+
+def check_submit_form(pai, cal):
+    """pai.json submit_form: GSO's online form for proposing an agenda item, supplied by the user ({conference, year (= 1950
+    + conference), url (https://app.smartsheet.com/b/form/<id>), deadline (ISO; the calendar's pai-deadline day in the year
+    before the Conference), deadline_time (the rule's time), deadline_expected (bool: GSO has not printed that date yet),
+    deadline_note (own words, <= 60 words), note (<= 45 words), user_provided: true, added (ISO)}). The Calendar carries the
+    deadline as an explicit pai-deadline event on that day and at that time, linked to the form (url_from), and no data/src
+    file but pai.json spells the URL out (link_submit_form fills it in)."""
+    f = (pai or {}).get('submit_form')
+    if f is None:
+        return []
+    T = 'pai.json submit_form'
+    if not isinstance(f, dict): return [f'{T}: must be an object']
+    errs, words = [], (lambda s: len(s.split()) if isinstance(s, str) else 0)
+    is_int = lambda v: isinstance(v, int) and not isinstance(v, bool)
+    conf, year, dl = f.get('conference'), f.get('year'), f.get('deadline')
+    if not FORM_URL.fullmatch(str(f.get('url') or '')): errs.append(f'{T}: url {f.get("url")!r} is not a https://app.smartsheet.com/b/form/ link')
+    if not is_int(conf) or year != conf + 1950: errs.append(f'{T}: conference {conf!r} and year {year!r} do not match (year = 1950 + conference)')
+    ordn = (pai.get('source') or {}).get('ordinal')
+    if is_int(conf) and is_int(ordn) and conf < ordn: errs.append(f'{T}: conference {conf} comes before this grid\'s {ordn}th Conference')
+    rule = next((r for r in (cal or {}).get('rules') or [] if r.get('id') == 'pai-deadline'), None)
+    rr = (rule or {}).get('rule') or {}
+    if not bm_date(dl): errs.append(f'{T}: deadline {dl!r} must be YYYY-MM-DD')
+    else:
+        if is_int(year) and dl[:4] != str(year - 1): errs.append(f'{T}: deadline {dl} is not in the year before the {year} Conference')
+        if rr.get('month') and dl[5:] != f'{rr["month"]:02d}-{rr.get("day", 0):02d}': errs.append(f'{T}: deadline {dl} is not the calendar rule pai-deadline\'s day ({rr["month"]:02d}-{rr.get("day", 0):02d})')
+    if not isinstance(f.get('deadline_time'), str) or not f['deadline_time'].strip(): errs.append(f'{T}: deadline_time missing')
+    elif rr.get('time') and f['deadline_time'] != rr['time']: errs.append(f'{T}: deadline_time {f["deadline_time"]!r} differs from the pai-deadline rule\'s {rr["time"]!r}')
+    if not isinstance(f.get('deadline_expected'), bool): errs.append(f'{T}: deadline_expected must be true or false')
+    if not words(f.get('deadline_note')) or words(f['deadline_note']) > 60: errs.append(f'{T}: deadline_note missing or longer than 60 words')
+    if f.get('note') is not None and (not words(f['note']) or words(f['note']) > 45): errs.append(f'{T}: note empty or longer than 45 words')
+    if f.get('user_provided') is not True: errs.append(f'{T}: user_provided must be true (the user supplied the link)')
+    if not bm_date(f.get('added')): errs.append(f'{T}: added {f.get("added")!r} must be YYYY-MM-DD')
+    # the Calendar's event for that deadline, linked to the form
+    evs = [e for e in (cal or {}).get('events') or [] if e.get('rule') == 'pai-deadline' and e.get('start') == dl]
+    if bm_date(dl) and not evs: errs.append(f'{T}: no calendar.json event with rule pai-deadline on {dl} (it carries the form)')
+    for e in evs:
+        tag = f'calendar.json event {e.get("id")}'
+        if e.get('url_from') != FORM_REF: errs.append(f'{tag}: the deadline of the form should link it (url_from {FORM_REF!r})')
+        if e.get('time') != f.get('deadline_time'): errs.append(f'{tag}: time {e.get("time")!r}, the form\'s deadline_time is {f.get("deadline_time")!r}')
+        if is_int(conf) and not re.search(rf'\b{conf}(st|nd|rd|th) Conference', str(e.get('title') or '')):
+            errs.append(f'{tag}: title {e.get("title")!r} should name the form\'s Conference ({conf})')
+    # one place for the URL: no other source file spells out a Smartsheet form link
+    for p in sorted(glob.glob(os.path.join(SRC, '**', '*.json'), recursive=True)):
+        if os.path.basename(p) == 'pai.json' and os.path.dirname(p) == SRC: continue
+        with open(p, encoding='utf-8') as fh:
+            if 'app.smartsheet.com' in fh.read(): errs.append(f'{os.path.relpath(p, ROOT)}: spells out a Smartsheet form link; name pai.json submit_form with url_from {FORM_REF!r} instead')
+    return errs
+
+
+def check_pai(pai, aa, learn, areas=None, cal=None, packets=None, fu=None):
     """pai.json (proposed agenda items of the next Conference, from GSO's status grid): unique keys; the grid's items of
     cycle source.ordinal numbered 1..source.total (key = the number; items deferred from an earlier cycle '<year>-<n>');
     every theme, family, body, asks and Conference committee id known; every Advisory Action ('aa', 'related_aa'), Learn
@@ -707,7 +1012,10 @@ def check_pai(pai, aa, learn, areas=None, cal=None, packets=None):
     After a board weekend (check_pai_decisions): page_oct = the item's page in previous_grid; every decided or still-open
     item carries a 'decision' cited to the board packet (decisions_source) that agrees with its grid status; agenda_topics
     hold every forwarded item exactly once; reason_kind only on no-action decisions; open_meetings point at real items
-    and Calendar events (cal = calendar.json); snapshot counts add up to the snapshot's total."""
+    and Calendar events (cal = calendar.json); snapshot counts add up to the snapshot's total.
+    The Conference agenda (conference_agenda, check_conference_agenda; fu = followups.json for its follow-up links): its lines
+    hold every forwarded proposal and agenda topic once; any '77th GSC preliminary agenda p. N' cite in the file names a list
+    pai.json holds (conference_agenda or its previous) and one of its pages."""
     errs = []
     if not pai:
         return errs
@@ -795,7 +1103,9 @@ def check_pai(pai, aa, learn, areas=None, cal=None, packets=None):
     for f in last.get('forwarded_items') or []:
         if f.get('conf_committee') is not None and f['conf_committee'] not in COMMITTEE_IDS: errs.append(f'pai.json last.forwarded_items #{f.get("n")}: unknown committee {f["conf_committee"]}')
     errs += check_pai_decisions(pai, items, themes, bodies, cal, packets)
-    # ids and privacy, anywhere in the file
+    errs += check_conference_agenda(pai, items, aa, learn, fu)
+    ca = pai.get('conference_agenda')
+    # ids, agenda cites and privacy, anywhere in the file
     acts = {a.get('id') for a in (aa or {}).get('actions', [])}
     nodes = {n.get('id') for n in (learn or {}).get('nodes', [])}
 
@@ -814,6 +1124,7 @@ def check_pai(pai, aa, learn, areas=None, cal=None, packets=None):
             for rx, what in PAI_PRIVATE:
                 m = rx.search(o)
                 if m: errs.append(f'{path}: looks like {what} ({m.group(0)!r}); keep it out of the repo')
+            errs.extend(agenda_cite_errs(path, o, ca))
     walk(pai, 'pai.json')
     return errs
 
@@ -1006,16 +1317,22 @@ def check_board_meetings(bm, cal, fu, pai):
 
 
 LEARN_MODES = {'manual', 'reports', 'rules', 'region'}   # view-quiz.js decks a bank question can join (none: Service Manual + All)
-LEARN_REPORT_CITE = re.compile(r'Final Report|board reports|PAI status grid')   # a no-mode question citing one belongs in 'reports'
+# a no-mode question citing one belongs in 'reports': a Final Report, a board weekend's reports, a PAI status grid, the
+# Conference agenda (pai.json conference_agenda: '77th GSC preliminary agenda') or GSO's Box 4-5-9 newsletter
+LEARN_REPORT_CITE = re.compile(r'Final Report|board reports|PAI status grid|GSC (?:preliminary|final) agenda|Box 4-5-9')
 LEARN_PACKET_CITE = re.compile(r'(Q[1-4] \d{4} board reports)(?: (pp?)\. (N\b|\d+(?:-\d+)?(?:, \d+(?:-\d+)?)*))?')   # 'p. N' = the format
 
 
-def check_learn(learn, packets=None):
+def check_learn(learn, packets=None, agenda=None):
     """learn.json: unique node ids whose parents, see_also, glossary and quiz links resolve; glossary terms and quiz
     questions unique and cited (page or source); each question has three distinct wrong choices, none equal to the
     answer, and a known deck mode ('reports' needs a source citing a report, and a question with no mode or 'manual'
     may not cite one: LEARN_REPORT_CITE); every packet cite reads 'Q[1-4] YYYY board reports p./pp. N', names a known
-    packet and has pages inside it (packets = board_packets(): short cite -> {pages, …}); and the correct answer is the strictly longest choice (in characters) in at most
+    packet and has pages inside it (packets = board_packets(): short cite -> {pages, …}); a page of the Conference agenda
+    ('77th GSC preliminary agenda, p. N' in a text, or a quiz question / glossary entry with source '77th GSC preliminary
+    agenda' and its page in 'page') names a list pai.json holds (agenda = conference_agenda) and one of its pages
+    (agenda_cite_errs);
+    and the correct answer is the strictly longest choice (in characters) in at most
     40% of the bank (the method learn.json's audit records)."""
     errs, packets = [], packets or {}
     nodes = learn.get('nodes', [])
@@ -1058,7 +1375,7 @@ def check_learn(learn, packets=None):
         if q.get('mode') in (None, 'manual') and LEARN_REPORT_CITE.search(str(q.get('source') or '')):
             errs.append(f'{tag}: source {q["source"]!r} cites a report, so set mode "reports" (not the Service Manual deck)')
         if q.get('mode') == 'reports' and not LEARN_REPORT_CITE.search(str(q.get('source') or '')):
-            errs.append(f'{tag}: mode "reports" needs a source citing a Final Report, the board reports or a PAI grid')
+            errs.append(f'{tag}: mode "reports" needs a source citing a Final Report, the board reports, a PAI grid, the Conference agenda or Box 4-5-9')
         asked.add(q['q'])
         longest += len(q['a']) > max(len(x) for x in w)
     if bank and longest > 0.4 * len(bank):
@@ -1082,7 +1399,17 @@ def check_learn(learn, packets=None):
                 nums, top = [int(x) for x in re.findall(r'\d+', m.group(3) or '')], (pk.get('pages') if isinstance(pk, dict) else pk)
                 if not nums or (m.group(2) == 'p') != (len(nums) == 1) or any(x < 1 or (top and x > top) for x in nums):
                     errs.append(f'learn.json{path}: {m.group(0)!r}: needs "p. N" (one page) or "pp. N, M" inside the packet ({top or "?"} pages)')
+            errs.extend(agenda_cite_errs(f'learn.json{path}', o, agenda))
     walk(learn, '')
+    # a quiz question or glossary entry whose source is the agenda itself, with its page(s) in 'page'
+    for what, lst in (('quiz', bank), ('glossary', learn.get('glossary', []))):
+        for i, q in enumerate(lst):
+            m = PAI_AGENDA_SRC.fullmatch(str(q.get('source') or '').strip()) if isinstance(q, dict) else None
+            if not m: continue
+            tag = f'learn.json {what}[{i}] {str(q.get("q") or q.get("term"))[:50]!r}'
+            nums = re.findall(r'\d+', str(q.get('page') or ''))
+            if not nums: errs.append(f'{tag}: source {m.group(0)!r} needs the page it cites (page)'); continue
+            errs.extend(agenda_cite_errs(tag, f'{m.group(0)} pp. {", ".join(nums)}', agenda))
     return errs
 
 
@@ -1179,6 +1506,9 @@ def main():
     study ={key: load(f, {}) for f, key in STUDY_FILES.items()}
     calendar = load('calendar.json', {})
     followups = add_followup_events(calendar, actions, fu, conferences, max(int(y) for y in years))
+    drive = load('drive.json', {})
+    # GSO's proposal form: its URL is kept in pai.json submit_form only; the entries that name it get it here
+    form_errs = link_submit_form(pai, ('calendar.json event', calendar.get('events')), ('drive.json doc', drive.get('docs')))
     data = {
         'generated': __import__('datetime').date.today().isoformat(),
         'years': years,
@@ -1188,7 +1518,7 @@ def main():
         'panelElects': elects.get('areas', []) if isinstance(elects, dict) else elects,
         'panelElectsMeta': {k: v for k, v in elects.items() if k != 'areas'} if isinstance(elects, dict) else {},
         'reports': load('reports.json', []),
-        'drive': load('drive.json', {}),
+        'drive': drive,                                   # Drive folders and reference documents (form links filled in)
         'learn': load('learn.json', {}),
         'adjacency': load('adjacency.json', {}).get('pairs', []),
         'analysis': analysis,
@@ -1219,7 +1549,9 @@ def main():
              f'outcomes {len(fu.get("outcomes", []))} (follow-up calendar events {followups})' if actions else '')
           + (f'; proposed agenda items {sum(1 for i in pai.get("items", []) if i.get("cycle") == (pai.get("source") or {}).get("ordinal"))} '
              f'for GSC {(pai.get("source") or {}).get("ordinal")} (grid of {(pai.get("source") or {}).get("as_of")}) '
-             f'+ {sum(1 for i in pai.get("items", []) if i.get("status") == "deferred")} deferred, {len(pai.get("themes", []))} themes' if pai else ''))
+             f'+ {sum(1 for i in pai.get("items", []) if i.get("status") == "deferred")} deferred, {len(pai.get("themes", []))} themes'
+             + (f'; {(pai.get("conference_agenda") or {}).get("stage")} agenda {sum(len(c.get("items") or []) for c in (pai.get("conference_agenda") or {}).get("committees") or [])} lines'
+                if pai.get('conference_agenda') else '') if pai else ''))
     if '--check' in sys.argv:
         errs = [f'correction #{i} ({op}, year {y}) matched nothing: {what}' for i, y, op, what in misses]
         check_names('board.json', board, errs)
@@ -1231,14 +1563,15 @@ def main():
         packets = board_packets(bm, pai)   # every board-weekend packet the data may cite: short cite -> pages, start, end
         errs += aerrs + check_followups(fu, actions, pai, packets)
         check_names('followups.json', fu, errs)
-        errs += check_pai(pai, actions, data['learn'], {a.get('n') for a in data['areas']}, calendar, packets)
+        errs += check_pai(pai, actions, data['learn'], {a.get('n') for a in data['areas']}, calendar, packets, fu)
+        errs += form_errs + check_submit_form(pai, calendar) + check_private_all()
         # theme, family and body 'name's are labels, not people: check every other name-like field
         check_names('pai.json', {k: v for k, v in pai.items() if k not in ('themes', 'families', 'bodies')}, errs)
         check_names('pai.json themes', [{k: v for k, v in t.items() if k != 'name'} for t in pai.get('themes', [])], errs)
         for f, key in STUDY_FILES.items():
             errs += check_study(f, study[key])
             check_names(f, study[key], errs)
-        errs += check_learn(data['learn'], packets)
+        errs += check_learn(data['learn'], packets, pai.get('conference_agenda'))
         errs += check_board_meetings(bm, calendar, fu, pai)
         # report 'name's are labels ("Trustees' Literature Committee"), not people: check every other name-like field
         check_names('board_meetings.json', [dict(m, reports=[{k: v for k, v in r.items() if k != 'name'} for r in m.get('reports') or []])

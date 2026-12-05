@@ -1,7 +1,7 @@
 {
  "meta": {
-  "about": "Follow-ups that are not Advisory Actions: requests in the Final Reports (Conference committee reports, plus the board's, trustees' committees' and G.S.O. reports) dated for later (progress reports, drafts, items recommitted to a committee, other dated plans) and recommendations committed to the General Service Board (no date given), and what became of Advisory Action follow-ups once they fell due. Own-words summaries; refs \"FRyy pP Lx-y\" = report year, PDF page, line in the Drive text extract. progress[] on a request (and action_progress[] for an Advisory Action follow-up): dated news before it falls due {date, status done|progress|update, text (own words, <= 45 words), cite \"Q4 2026 board reports p. N\" (PDF page of the fall 2026 board & committee reports) or \"Nov 6, 2026 PAI status grid p. N\", also? [more pages]}.",
-  "sources": "2024-2026 Final Conference Reports (Drive, _GSC Explorer Data/text/reports); M-39 index in advisory_actions.json; Q4 2026 board reports (board & committee reports of the General Service Board meeting of Nov 2, 2026, minutes pending approval; Drive) and the Nov 6, 2026 PAI status grid (Drive)",
+  "about": "Follow-ups that are not Advisory Actions: requests in the Final Reports (Conference committee reports, plus the board's, trustees' committees' and G.S.O. reports) dated for later (progress reports, drafts, items recommitted to a committee, other dated plans) and recommendations committed to the General Service Board (no date given), and what became of Advisory Action follow-ups once they fell due. Own-words summaries; refs \"FRyy pP Lx-y\" = report year, PDF page, line in the Drive text extract. progress[] on a request (and action_progress[] for an Advisory Action follow-up): dated news before it falls due {date, status done|progress|update, text (own words, <= 45 words), cite \"Q4 2026 board reports p. N\" (PDF page of the fall 2026 board & committee reports) or \"Nov 6, 2026 PAI status grid p. N\" or \"Box 4-5-9 Fall 2026 p. N\" (printed page of GSO's newsletter), also? [more pages]}.",
+  "sources": "2024-2026 Final Conference Reports (Drive, _GSC Explorer Data/text/reports); M-39 index in advisory_actions.json; Q4 2026 board reports (board & committee reports of the General Service Board meeting of Nov 2, 2026, minutes pending approval; Drive), the Nov 6, 2026 PAI status grid (Drive) and GSO's Box 4-5-9 newsletter, Fall 2026 (public on aa.org)",
   "checked": "Extracted 2026-10-21 by five range extractors, each adversarially verified, plus a completeness sweep of every 2027+/77th/brought-back mention in the 2024-2026 reports (workflow wf_a03fe14b-6c4). Excluded on purpose: items already in the Advisory Actions, recurring work with no date, facts shown elsewhere (Conference, Convention, Forum, REDELA/WSM dates; trustee rotations; budgets), recommendations not adopted, things already done. Progress notes from the fall 2026 board weekend added 2026-11-23, each checked against its packet or grid page; requests with nothing in the packet have none."
  },
  "requests": [
@@ -265,7 +265,15 @@
    "text": "A revised draft or progress report on updating the book Living Sober; the committee wants the revision work to continue along its present lines.",
    "due": {
     "year": 2027
-   }
+   },
+   "progress": [
+    {
+     "date": "2026-12-04",
+     "status": "progress",
+     "text": "GSO’s new publishing director says a revised and updated Living Sober is in development, alongside several pamphlet revisions and a couple of new pamphlets.",
+     "cite": "Box 4-5-9 Fall 2026 p. 7"
+    }
+   ]
   },
   {
    "id": "r26-18",
@@ -415,6 +423,12 @@
      "status": "progress",
      "text": "From the June/July AAWS highlights in the packet: season 2 of the GSO podcast is done and season 3 is being recorded; the first- and second-quarter 2026 podcast reports went to the trustees' PI Committee.",
      "cite": "Q4 2026 board reports p. 21"
+    },
+    {
+     "date": "2026-12-04",
+     "status": "progress",
+     "text": "A full-page notice says season 2 of “Our Primary Purpose,” GSO’s podcast, is now streaming on podcast platforms, with new episodes every Tuesday, in English only.",
+     "cite": "Box 4-5-9 Fall 2026 p. 13"
     }
    ]
   },
@@ -439,6 +453,12 @@
      "also": [
       21
      ]
+    },
+    {
+     "date": "2026-12-04",
+     "status": "update",
+     "text": "The YouTube shorts now include interviews with Class A trustees, the Young People shorts and a newly launched set of self-support stories; the AAWS channel also carries PSAs, military audio, the podcast’s audio and LSQ literature.",
+     "cite": "Box 4-5-9 Fall 2026 p. 10"
     }
    ]
   },
@@ -463,6 +483,12 @@
      "also": [
       21
      ]
+    },
+    {
+     "date": "2026-12-04",
+     "status": "progress",
+     "text": "The new aa.org page “Young and Sober in A.A.” is live: resources for young people learning about recovery, with videos (the Young People shorts among them), how to get started, finding a meeting and common questions.",
+     "cite": "Box 4-5-9 Fall 2026 p. 9"
     }
    ]
   },

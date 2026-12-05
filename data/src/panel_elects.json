@@ -564,13 +564,15 @@
   {
    "area": 93,
    "area_name": "Central California",
-   "status": "held_results_not_found",
+   "status": "elected",
    "election_date": "2026-11-15",
-   "panel77_delegate": null,
+   "panel77_delegate": "Jeff H.",
    "panel77_alternate": null,
    "confidence": "high",
    "source_url": "https://aascv.org/wp-content/uploads/2026/11/AASCV-Newsletter-2026-12.pdf",
-   "notes": "As of Dec 1, 2026: The Nov 14–15 Area Assembly in Morro Bay held its elections (the Santa Clarita Valley central office's December newsletter, linked, reports that a new delegate and alternate delegate were elected), but no public source names them, and area93.org still lists the Panel 75 officers. In 2024 the area's Q4 newsletter naming the new officers went up Dec 21, so the names will likely appear between late December 2026 and early January 2027."
+   "notes": "Elected at the Nov 14–15, 2026 Area Assembly in Morro Bay. The Santa Clarita Valley central office's December newsletter (linked) reports that a new delegate and alternate delegate were elected there but does not name them; the delegate's name was provided by the user Dec 4, 2026. The alternate is not yet known: area93.org still lists the Panel 75 officers, and in 2024 the area's Q4 newsletter naming the new officers went up Dec 21, so it will likely appear between late December 2026 and early January 2027.",
+   "source_note": "User-provided, Dec 4, 2026",
+   "user_provided": true
   }
  ]
 }

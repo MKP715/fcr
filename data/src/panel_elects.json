@@ -1,7 +1,7 @@
 {
  "panel": 77,
- "as_of": "2026-12-01",
- "method": "Area websites, newsletters, minutes and election announcements searched 2026-10-19 and rechecked 2026-11-23, 2026-11-24 and 2026-12-01 (area sites, district and intergroup newsletters and minutes, regional sources); on 2026-12-01 also checked against the areas' e-mail announcements relayed to Conference members (user-provided). Names reduced to first name + last initial.",
+ "as_of": "2026-12-04",
+ "method": "Area websites, newsletters, minutes and election announcements searched 2026-10-19 and rechecked 2026-11-23, 2026-11-24, 2026-12-01 and 2026-12-04 (area sites, district and intergroup newsletters and minutes, regional sources); on 2026-12-01 (and again 2026-12-04) also checked against the areas' e-mail announcements relayed to Conference members (user-provided). Names reduced to first name + last initial.",
  "areas": [
   {
    "area": 1,
@@ -58,7 +58,7 @@
    "panel77_delegate": null,
    "panel77_alternate": null,
    "source_url": "https://coloradoaa.org/wp-content/uploads/2026/11/Winter-2026-Final-Agenda.pdf",
-   "notes": "As of Dec 1, 2026: The final agenda of the Nov 7 Winter Assembly (linked) lists the delegate and alternate elections, so the vote almost certainly took place, but no public source names the Panel 77 officers, and no Area 10 announcement is among the e-mails relayed to Conference members. Likeliest next sources: the December or January Last Drop (Denver), coloradoaa.org's delegate pages after the Jan 1, 2027 rotation, or the Winter Assembly minutes before the Mar 19–21, 2027 Spring Assembly."
+   "notes": "As of Dec 4, 2026: The final agenda of the Nov 6–8 Winter Assembly in Greenwood Village (linked) puts the delegate and alternate elections on Saturday, Nov 7, so the vote almost certainly took place, but no public source names the Panel 77 officers, and no Area 10 announcement is among the e-mails relayed to Conference members. Under the area's procedure guide, officers elected in November take office Dec 1. Likeliest next sources: the December or January Last Drop (Denver central office), the Southwest Regional Delegates Assembly's roster of incoming delegates (the last one went up Dec 28, 2025), coloradoaa.org's delegate pages, or the Winter Assembly minutes before the Mar 19–21, 2027 Spring Assembly."
   },
   {
    "area": 11,
@@ -177,7 +177,7 @@
    "panel77_alternate": null,
    "confidence": "high",
    "source_url": "https://aa-acadiana.org/wp-content/uploads/2026/08/2027-28-Area-27-Committee-Chair-Candidates.jpg",
-   "notes": "As of Dec 1, 2026: The Aug 15–16 assembly in Alexandria was the election assembly (the area's 'What is Area?' page says the third assembly of an even year elects the area officers), and a late-August call for 2027–28 committee chairs (linked) indicates it took place. The area website prints no officer names, and no Area 27 announcement is among the e-mails relayed to Conference members. The new officers start at the Jan 16–17, 2027 assembly in Baton Rouge, whose materials are the likeliest source."
+   "notes": "As of Dec 4, 2026: The Area 27 Guidelines hold the election assembly at the third-quarter assembly of even years (so the new delegate and alternate can plan for the Southeast Regional Forum) and start officers' terms Jan 1 of odd years, which makes the Aug 15–16 assembly in Alexandria the election assembly; a late-August call for 2027–28 committee chair candidates (linked) indicates it took place. Still, neither the area website nor any district or central office source names the officers, and no Area 27 announcement is among the e-mails relayed to Conference members. Likeliest sources: materials for the Jan 16–17, 2027 assembly in Baton Rouge, or the Greater New Orleans service board minutes (District 12 report)."
   },
   {
    "area": 30,
@@ -321,7 +321,7 @@
    "panel77_alternate": null,
    "confidence": "medium",
    "source_url": "https://nc23.org/wp-content/uploads/November-2026-District-Meeting-Minutes-.pdf",
-   "notes": "As of Dec 1, 2026: The Nov 7–8 Fall Election Assembly took place (District 23 minutes, linked, report 346 attending), but no public source or e-mail announcement names the Panel 77 delegate or alternate. The December Beaming Beacon was not yet posted; the January 2027 issue, the new delegate's first, should list the new officers in its contacts box."
+   "notes": "As of Dec 4, 2026: The Nov 7–8 Fall Election Assembly in Raleigh took place (District 23 minutes, linked, report 346 attending), but no public source or e-mail announcement names the Panel 77 delegate or alternate; the area's assembly and Delegate's Corner pages are for members only, and the public contact page still lists the Panel 75 officers. The December Beaming Beacon is not posted; the January 2027 issue, the new delegate's first, should list the new officers in its contacts box."
   },
   {
    "area": 52,
@@ -366,7 +366,7 @@
    "panel77_alternate": null,
    "confidence": "medium",
    "source_url": "https://aaoklahoma.org/event/area-57-quarterly-meeting-4/",
-   "notes": "As of Dec 1, 2026: The Sept 13 Annual Assembly in Oklahoma City was the election assembly and very likely held the vote, but no public source or e-mail announcement names the Panel 77 delegate. Area minutes are password-protected and the area newsletter is for members only, so the names will likely become public only after the Jan 1, 2027 rotation (aaoklahoma.org officer pages). The link is the area's public event listing.",
+   "notes": "As of Dec 4, 2026: The Sept 13 Annual Assembly in Oklahoma City was the election assembly and very likely held the vote, but no public source or e-mail announcement names the Panel 77 delegate; public flyers and programs since then name only Panel 75 officers. Area minutes are password-protected and the area newsletter is for members only. Likeliest public sources: the Southwest Regional Delegates Assembly's roster of incoming delegates (the last one went up Dec 28, 2025), or the aaoklahoma.org officer pages after the Jan 1, 2027 rotation. The link is the area's public event listing.",
    "election_date": "2026-09-13"
   },
   {
@@ -518,24 +518,26 @@
   {
    "area": 85,
    "area_name": "Northwest Ontario",
-   "status": "unknown",
-   "election_date": "",
+   "status": "held_results_not_found",
+   "election_date": "2026-09-18 to 2026-09-20",
    "panel77_delegate": null,
    "panel77_alternate": null,
-   "confidence": "low",
-   "source_url": "https://www.aa-nwo-area85.org/delegate",
-   "notes": "As of Dec 1, 2026: No public source confirms the fall 2026 assembly or its result. The area's procedures call for officer elections in even years at one of its two yearly assemblies (the 2026 spring assembly was Apr 10, Vermilion Bay); the website still shows Panel 75 delegate Joel C. Likeliest sources: a new-delegate update on the website in early 2027, CERAASA 2027 (Feb 26–28) or the 77th GSC roster."
+   "confidence": "medium",
+   "source_url": "https://www.aa-nwo-area85.org/assets/uploads/ElectionPoster.pdf",
+   "notes": "As of Dec 4, 2026: An area poster (linked, posted Aug 27, 2026) set the delegate and alternate delegate elections for the Fall Assembly of Sept 18–20, 2026, but no public source confirms the result: the area's delegate page still shows Panel 75 delegate Joel C., and no Area 85 announcement is among the e-mails relayed to Conference members. Likeliest sources: a new-delegate message on that page in early 2027, CERAASA 2027 (Feb 26–28) or the 77th GSC roster."
   },
   {
    "area": 88,
    "area_name": "Southeast Quebec",
-   "status": "held_results_not_found",
-   "confidence": "medium",
+   "status": "elected",
+   "confidence": "high",
    "election_date": "2026-11-14",
-   "panel77_delegate": null,
-   "panel77_alternate": null,
-   "source_url": "https://aaregion88.org/wp-content/uploads/2026/11/bulletin-2026.pdf-8810.pdf",
-   "notes": "As of Dec 1, 2026: The annual general assembly (AGA) was held Nov 14 at Cap-St-Ignace and by precedent elected the Panel 77 delegate and alternate delegate, but no result is posted: in 2025 the AGA minutes went online 8 days later, while this year none had appeared after 17 days (they may be on the members-only page), and the December district bulletins name no new regional officers. Likeliest sources: the delegate pages after Jan 1, 2027, or the AGA minutes before the February 2027 regional assembly."
+   "panel77_delegate": "Paule R.",
+   "panel77_alternate": "Paul C.",
+   "source_url": "https://aaregion88.org/wp-content/uploads/2026/12/2026-11-14-Proces-verbal-AGA-avec-Annexes_compressed.pdf",
+   "notes": "Elected at the annual general assembly (AGA) of Nov 14, 2026 in Cap-Saint-Ignace. Its minutes (linked; posted on aaregion88.org in December) record Paule R., the Panel 75 alternate delegate and the only candidate, elected delegate by 85 votes to 2, and Paul C. elected alternate delegate over one other candidate, 66 votes to 20. The new officers take office in January 2027. The user provided the delegate's name Dec 4, 2026, the same day the minutes were found.",
+   "source_note": "User-provided, Dec 4, 2026; confirmed by the AGA minutes",
+   "user_provided": true
   },
   {
    "area": 89,
@@ -570,7 +572,7 @@
    "panel77_alternate": null,
    "confidence": "high",
    "source_url": "https://aascv.org/wp-content/uploads/2026/11/AASCV-Newsletter-2026-12.pdf",
-   "notes": "Elected at the Nov 14–15, 2026 Area Assembly in Morro Bay. The Santa Clarita Valley central office's December newsletter (linked) reports that a new delegate and alternate delegate were elected there but does not name them; the delegate's name was provided by the user Dec 4, 2026. The alternate is not yet known: area93.org still lists the Panel 75 officers, and in 2024 the area's Q4 newsletter naming the new officers went up Dec 21, so it will likely appear between late December 2026 and early January 2027.",
+   "notes": "Elected at the Nov 14–15, 2026 Area Assembly in Morro Bay, whose agenda on area93.org sets the area elections for Sunday, Nov 15. The Santa Clarita Valley central office's December newsletter (linked) reports that a new delegate and alternate delegate were elected but does not name them; the delegate's name was provided by the user Dec 4, 2026 (the assembly agenda's letterhead lists a Jeff H. as the Panel 75 area chair). As of Dec 4, 2026 the alternate is not yet known: area93.org has posted nothing since Nov 10 and still lists the Panel 75 officers. The area's Q4 newsletter named the new officers on Dec 21 in 2024, so the alternate will likely appear between late December 2026 and early January 2027.",
    "source_note": "User-provided, Dec 4, 2026",
    "user_provided": true
   }
